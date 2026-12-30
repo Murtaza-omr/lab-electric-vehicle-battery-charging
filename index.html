@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="circuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 61 — مختبر هندسة المركبات الكهربائية والبطاريات والشحن | المطور مرتضى</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='30' width='76' height='42' rx='9' fill='%23071433' stroke='%2334d399' stroke-width='6'/%3E%3Cpath d='M54 36 L38 56 h12 L44 72 L64 48 H52 Z' fill='%23fbbf24'/%3E%3C/svg%3E">
+<meta property="og:title" content="LAB 61 — Electric Vehicle, Battery &amp; Charging Engineering Lab">
+<meta property="og:description" content="Bilingual interactive EV/battery/charging university lab by Developer Mortada. Educational only.">
+<meta name="description" content="Electric Vehicle, Battery & Charging Engineering Lab — LAB 61 by Developer Mortada. Bilingual interactive university lab: battery pack sizing, range and consumption, motor performance, charging time with taper, lumped thermal model, empirical degradation, regenerative braking, strict drive-cycle CSV analysis. Educational only — not battery/BMS/charging design or safety certification.">
+<style>
+:root{color-scheme:dark;--bg:#050b1d;--panel:rgba(13,30,64,.88);--panel2:rgba(10,24,52,.94);--ink:#e8f3ff;--mut:#a5c8ea;--em:#34d399;--sky:#7dd3fc;--vio:#a78bfa;--red:#ef4444;--amber:#fbbf24;--line:rgba(125,211,252,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -5%,#0d3a2e 0,transparent 60%),radial-gradient(900px 550px at 5% 0,#2a1650 0,transparent 55%),var(--bg);color:var(--ink);line-height:1.65}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));z-index:60}
+#mzGlow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(56,189,248,.20),transparent 65%);z-index:0;transform:translate(-50%,-50%)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 16px 90px}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;background:#0b2a4a;color:#fff;padding:8px 14px;border-radius:10px;z-index:70}
+.skip:focus{top:8px}
+nav{-webkit-backdrop-filter:blur(14px) saturate(1.4);position:sticky;top:8px;z-index:50;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(8,20,44,.88);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+nav a{color:var(--ink);text-decoration:none;padding:11px 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px;font-size:.92rem}
+nav a:hover,nav a:focus{background:rgba(56,189,248,.18)}
+nav .sp{flex:1}
+.btn{cursor:pointer;border:1px solid rgba(52,211,153,.55);color:#04160f;font-weight:700;border-radius:12px;padding:9px 16px;background:linear-gradient(100deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;animation:flow 6s linear infinite;position:relative;overflow:hidden;font:inherit}
+.btn.ghost{background:rgba(14,32,66,.92);color:var(--ink);border-color:var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@keyframes flow{to{background-position:240% 0}}
+.hero{margin-top:16px}
+.mz-scene{height:300px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 78% 22%,#134e4a,#123a5e 45%,#07122b 78%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mz-scene canvas{width:100%;height:100%;display:block}
+h1{font-size:clamp(1.7rem,5vw,3rem);line-height:1.25;margin:18px 0 6px;background:linear-gradient(100deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+.sub{color:var(--mut);font-size:1.05rem;margin:0 0 8px}
+.credit{font-weight:700}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:3px 2px;color:var(--sky);font-size:.88rem;background:rgba(14,32,66,.7)}
+.warn{border:1px solid rgba(251,191,36,.55);background:rgba(80,55,5,.35);border-radius:14px;padding:12px 16px;margin:14px 0}
+.card{scroll-margin-top:96px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin:22px 0;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;animation:flow 8s linear infinite}
+.card h2{margin:0 0 6px;font-size:1.45rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ic{width:34px;height:34px;flex:0 0 34px;color:var(--em);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.note{color:var(--mut);margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label.f{display:block;background:var(--panel2);border:1px solid rgba(125,211,252,.22);border-radius:14px;padding:10px 12px}
+label.f span{display:block;font-size:.9rem;color:var(--mut);margin-bottom:6px}
+label.f input,label.f select{width:100%;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.out{background:linear-gradient(160deg,rgba(6,40,34,.9),rgba(10,24,52,.95));border:1px solid rgba(52,211,153,.4);border-radius:14px;padding:12px 14px}
+.out .k{color:var(--mut);font-size:.9rem}
+.out .v{font-size:1.5rem;font-weight:800;color:var(--em);direction:ltr;text-align:start;unicode-bidi:embed}
+.out .u{color:var(--sky);font-size:.9rem;font-weight:600}
+.err{display:none;border:1px solid rgba(239,68,68,.6);background:rgba(80,10,10,.35);border-radius:12px;padding:10px 14px;margin-top:14px}
+.err.show{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden;animation:pulseGlow 4.5s ease-in-out infinite}
+.kpi::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));background-size:240% 100%;animation:flow 6s linear infinite}
+.kpi .k{color:var(--mut);font-size:.88rem;min-height:2.6em}
+.kpi .v{font-size:1.55rem;font-weight:800;background:linear-gradient(100deg,var(--em),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start;unicode-bidi:embed}
+.kpi .u{color:var(--sky);font-size:.85rem;direction:ltr;text-align:start;unicode-bidi:embed}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 20px rgba(56,189,248,.30)}}
+.chartbox{margin-top:16px;background:var(--panel2);border:1px solid rgba(125,211,252,.22);border-radius:14px;padding:12px}
+.chartbox h3{margin:0 0 8px;font-size:1rem;color:var(--sky)}
+canvas.chart{width:100%;height:230px;display:block}
+textarea{width:100%;min-height:150px;font-size:16px;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+code{background:rgba(56,189,248,.14);padding:1px 7px;border-radius:7px;direction:ltr;unicode-bidi:embed}
+.eq{margin:8px 0;padding-inline-start:14px;border-inline-start:3px solid var(--em)}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--mut);text-align:center}
+footer a{color:var(--sky)}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;z-index:80;width:68px;height:68px;border-radius:50%;border:3px solid rgba(255,255,255,.75);cursor:pointer;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 12px 34px rgba(239,68,68,.5);animation:bob 3s ease-in-out infinite;padding:0}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%}
+#sabBtn .eye.l{inset-inline-start:17px}#sabBtn .eye.r{inset-inline-end:17px}
+#sabBtn .pupil{position:absolute;top:4px;left:3px;width:7px;height:8px;background:#111827;border-radius:50%}
+#sabBtn .mouth{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:22px;height:11px;border-bottom:4px solid #450a0a;border-radius:50%}
+#sabPanel{position:fixed;bottom:100px;inset-inline-end:16px;z-index:81;width:min(390px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));display:none;flex-direction:column;background:rgba(7,18,40,.97);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#sabPanel.open{display:flex}
+#sabHead{padding:13px 16px;background:linear-gradient(100deg,rgba(153,27,27,.85),rgba(14,32,66,.95));font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:rgba(52,211,153,.22);border:1px solid rgba(52,211,153,.45)}
+.msg.sab{align-self:flex-start;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabInput{flex:1;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;min-width:0}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){h1,.kpi .v{color:var(--sky)}}
+@media (forced-colors:active){h1,.kpi .v{color:CanvasText;background:none}}
+@media (max-width:560px){.wrap{padding:10px 10px 90px}.card{padding:14px;scroll-margin-top:190px}.mz-scene{height:230px}nav{gap:4px}nav a{padding:10px 7px;font-size:.86rem}.kpi .v{font-size:1.3rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#mzGlow{display:none}}
+</style>
+</head>
+<body>
+<div id="mzScroll" aria-hidden="true"></div>
+<div id="mzGlow" aria-hidden="true"></div>
+<a class="skip" href="#dashboard" data-ar="تخطَّ إلى لوحة المؤشرات" data-en="Skip to dashboard">تخطَّ إلى لوحة المؤشرات</a>
+<div class="wrap">
+<nav aria-label="Lab navigation">
+<a href="#dashboard" data-ar="اللوحة" data-en="Dashboard">اللوحة</a>
+<a href="#pack" data-ar="الحزمة" data-en="Pack">الحزمة</a>
+<a href="#range" data-ar="المدى" data-en="Range">المدى</a>
+<a href="#motor" data-ar="المحرك" data-en="Motor">المحرك</a>
+<a href="#charging" data-ar="الشحن" data-en="Charging">الشحن</a>
+<a href="#thermal" data-ar="الحرارة" data-en="Thermal">الحرارة</a>
+<a href="#degradation" data-ar="التدهور" data-en="Degradation">التدهور</a>
+<a href="#regen" data-ar="الاسترجاع" data-en="Regen">الاسترجاع</a>
+<a href="#csv" data-ar="دورة القيادة CSV" data-en="Drive-cycle CSV">دورة القيادة CSV</a>
+<a href="#equations" data-ar="المعادلات" data-en="Equations">المعادلات</a>
+<span class="sp"></span>
+<button class="btn ghost" id="langBtn" type="button">English</button>
+</nav>
+
+<header class="hero">
+<div class="mz-scene"><canvas id="heroCanvas" role="img" aria-label="Animated electric vehicle with charging battery cells"></canvas></div>
+<h1 data-ar="LAB 61 — مختبر هندسة المركبات الكهربائية والبطاريات والشحن" data-en="LAB 61 — Electric Vehicle, Battery &amp; Charging Engineering Lab">LAB 61 — مختبر هندسة المركبات الكهربائية والبطاريات والشحن</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي: تحجيم حزمة بطارية، مدى واستهلاك، أداء محرك، زمن شحن بتناقص قدرة، نموذج حراري مجمّع، تدهور تجريبي، كبح استرجاعي، وتحليل دورة قيادة CSV صارم — كلها حسابات حقيقية على مدخلاتك في المتصفح." data-en="An interactive university lab: battery pack sizing, range and consumption, motor performance, tapered charging time, lumped thermal model, empirical degradation, regenerative braking, and strict drive-cycle CSV analysis — all real calculations on your inputs, in your browser.">مختبر جامعي تفاعلي: تحجيم حزمة بطارية، مدى واستهلاك، أداء محرك، زمن شحن بتناقص قدرة، نموذج حراري مجمّع، تدهور تجريبي، كبح استرجاعي، وتحليل دورة قيادة CSV صارم — كلها حسابات حقيقية على مدخلاتك في المتصفح.</p>
+<p class="credit"><span data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</span> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<div>
+<span class="badge" data-ar="ثنائي اللغة عربي/إنجليزي" data-en="Bilingual Arabic/English">ثنائي اللغة عربي/إنجليزي</span>
+<span class="badge" data-ar="حسابات حقيقية فورية" data-en="Real live calculations">حسابات حقيقية فورية</span>
+<span class="badge" data-ar="عيّنة اصطناعية موسومة" data-en="Labelled synthetic sample">عيّنة اصطناعية موسومة</span>
+<span class="badge" data-ar="تصدير CSV/JSON" data-en="CSV/JSON export">تصدير CSV/JSON</span>
+</div>
+<div class="warn" role="note">
+<strong data-ar="حدود صريحة: " data-en="Honest limits: ">حدود صريحة: </strong>
+<span data-ar="هذا المختبر تعليمي فقط. ليس تصميم بطارية أو نظام إدارة بطارية BMS أو شاحن، وليس اعتماد سلامة، ولا بديلاً عن مهندس مؤهل أو عن وثائق المصنّع والمعايير. النماذج المبسّطة موسومة في مكانها، ولا يقدّم المختبر أي تعليمات لبناء أو تعديل حزم بطاريات أو تجاوز أنظمة الحماية." data-en="This lab is educational only. It is not a battery, BMS or charger design, not a safety certification, and no substitute for a qualified engineer, manufacturer documents or standards. Simplified models are labelled in place, and the lab gives no instructions for building or modifying battery packs or bypassing protection systems.">هذا المختبر تعليمي فقط. ليس تصميم بطارية أو نظام إدارة بطارية BMS أو شاحن، وليس اعتماد سلامة، ولا بديلاً عن مهندس مؤهل أو عن وثائق المصنّع والمعايير. النماذج المبسّطة موسومة في مكانها، ولا يقدّم المختبر أي تعليمات لبناء أو تعديل حزم بطاريات أو تجاوز أنظمة الحماية.</span>
+</div>
+</header>
+
+<section class="card" id="dashboard" tabindex="-1">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg><span data-ar="لوحة المؤشرات الحية (14 مؤشراً محسوباً)" data-en="Live dashboard (14 computed indicators)">لوحة المؤشرات الحية (14 مؤشراً محسوباً)</span></h2>
+<p class="note" data-ar="تُحسب المؤشرات فوراً من مدخلات الأقسام الثمانية أدناه. القيم الافتراضية مثال تعليمي بمدخلات افتراضية — ليست قياسات لمركبة حقيقية. عدّل أي مدخل وستتحدث اللوحة؛ المدخل غير الصالح يفرّغ مؤشراته بدل إبقاء نتائج قديمة." data-en="Indicators compute instantly from the eight sections below. Defaults are an educational example with assumed inputs — not measurements of a real vehicle. Edit any input and the dashboard updates; an invalid input clears its indicators instead of keeping stale results.">تُحسب المؤشرات فوراً من مدخلات الأقسام الثمانية أدناه. القيم الافتراضية مثال تعليمي بمدخلات افتراضية — ليست قياسات لمركبة حقيقية. عدّل أي مدخل وستتحدث اللوحة؛ المدخل غير الصالح يفرّغ مؤشراته بدل إبقاء نتائج قديمة.</p>
+<div class="kpis" id="kpis"></div>
+<div class="rowbtns">
+<button class="btn" id="expCsv" type="button" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+<button class="btn ghost" id="expJson" type="button" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+</div>
+</section>
+
+<section class="card" id="pack">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3M6 11v3M10 11v3M14 11v3"/></svg><span data-ar="1 — تحجيم حزمة البطارية" data-en="1 — Battery pack sizing">1 — تحجيم حزمة البطارية</span></h2>
+<p class="note" data-ar="من جهد وسعة الخلية الاسميين وعدد التوالي/التوازي: جهد الحزمة وسعتها وطاقتها وعدد الخلايا وكتلتها (كتلة خلية × عامل عبء إضافي موسوم يشمل الغلاف والتبريد والأسلاك تقديرياً) والطاقة النوعية ومعدل C عند قدرة معطاة والطاقة القابلة للاستخدام ضمن نافذة SOC. نموذج اسمي مبسّط: لا منحنى جهد تفريغ ولا حرارة ولا تفاوت خلايا." data-en="From nominal cell voltage/capacity and series/parallel counts: pack voltage, capacity, energy, cell count, mass (cell mass × a labelled overhead factor covering housing/cooling/wiring as an estimate), specific energy, C-rate at a given power, and usable energy inside an SOC window. Simplified nominal model: no discharge voltage curve, temperature or cell variation.">من جهد وسعة الخلية الاسميين وعدد التوالي/التوازي: جهد الحزمة وسعتها وطاقتها وعدد الخلايا وكتلتها (كتلة خلية × عامل عبء إضافي موسوم يشمل الغلاف والتبريد والأسلاك تقديرياً) والطاقة النوعية ومعدل C عند قدرة معطاة والطاقة القابلة للاستخدام ضمن نافذة SOC. نموذج اسمي مبسّط: لا منحنى جهد تفريغ ولا حرارة ولا تفاوت خلايا.</p>
+<div class="grid">
+<label class="f"><span data-ar="جهد الخلية الاسمي (V)" data-en="Cell nominal voltage (V)">جهد الخلية الاسمي (V)</span><input id="cV" type="number" step="any" value="3.7" min="0"></label>
+<label class="f"><span data-ar="سعة الخلية (Ah)" data-en="Cell capacity (Ah)">سعة الخلية (Ah)</span><input id="cAh" type="number" step="any" value="5" min="0"></label>
+<label class="f"><span data-ar="عدد التوالي S" data-en="Series count S">عدد التوالي S</span><input id="nS" type="number" step="1" value="96" min="1"></label>
+<label class="f"><span data-ar="عدد التوازي P" data-en="Parallel count P">عدد التوازي P</span><input id="nP" type="number" step="1" value="46" min="1"></label>
+<label class="f"><span data-ar="كتلة الخلية (kg)" data-en="Cell mass (kg)">كتلة الخلية (kg)</span><input id="cMass" type="number" step="any" value="0.068" min="0"></label>
+<label class="f"><span data-ar="عامل العبء الإضافي (≥1، موسوم)" data-en="Overhead factor (≥1, labelled)">عامل العبء الإضافي (≥1، موسوم)</span><input id="overhead" type="number" step="any" value="1.35" min="1"></label>
+<label class="f"><span data-ar="قدرة التفريغ لمعدل C (kW)" data-en="Discharge power for C-rate (kW)">قدرة التفريغ لمعدل C (kW)</span><input id="pkPower" type="number" step="any" value="150" min="0"></label>
+<label class="f"><span data-ar="أدنى SOC للنافذة (%)" data-en="SOC window minimum (%)">أدنى SOC للنافذة (%)</span><input id="socMin" type="number" step="any" value="10" min="0" max="100"></label>
+<label class="f"><span data-ar="أعلى SOC للنافذة (%)" data-en="SOC window maximum (%)">أعلى SOC للنافذة (%)</span><input id="socMax" type="number" step="any" value="90" min="0" max="100"></label>
+</div>
+<div class="err" id="err1" role="alert"></div>
+<div class="res" id="res1"></div>
+</section>
+
+<section class="card" id="range">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19L9 5M20 19L15 5M12 6v3M12 12v3M12 18v2"/></svg><span data-ar="2 — المدى والاستهلاك" data-en="2 — Range &amp; consumption">2 — المدى والاستهلاك</span></h2>
+<p class="note" data-ar="الاستهلاك إما مباشر (Wh/km تدخله) أو محسوب من حمل الطريق بسرعة ثابتة مبسّط موسوم: مقاومة تدحرج + سحب هوائي + ميل، مقسوماً على كفاءة مجموعة الدفع، زائد أحمال مساعدة. المدى = الطاقة القابلة للاستخدام ÷ الاستهلاك. الكلفة وانبعاثات CO₂ تعتمدان على سعر الكهرباء وعامل الشبكة اللذين تدخلهما (موسومان كعاملين معتمدين على المدخل). كتلة المركبة ومعاملات الطريق هنا مشتركة مع الأقسام 3 و7 و8." data-en="Consumption is either direct (Wh/km you enter) or computed from a labelled simplified steady-speed road load: rolling + aero + grade, divided by drivetrain efficiency, plus auxiliaries. Range = usable energy ÷ consumption. Cost and CO₂ depend on the electricity price and grid factor you enter (labelled input-dependent). Vehicle mass and road coefficients here are shared with sections 3, 7 and 8.">الاستهلاك إما مباشر (Wh/km تدخله) أو محسوب من حمل الطريق بسرعة ثابتة مبسّط موسوم: مقاومة تدحرج + سحب هوائي + ميل، مقسوماً على كفاءة مجموعة الدفع، زائد أحمال مساعدة. المدى = الطاقة القابلة للاستخدام ÷ الاستهلاك. الكلفة وانبعاثات CO₂ تعتمدان على سعر الكهرباء وعامل الشبكة اللذين تدخلهما (موسومان كعاملين معتمدين على المدخل). كتلة المركبة ومعاملات الطريق هنا مشتركة مع الأقسام 3 و7 و8.</p>
+<div class="grid">
+<label class="f"><span data-ar="طريقة الاستهلاك" data-en="Consumption method">طريقة الاستهلاك</span><select id="consMode"><option value="direct" data-ar="مباشر Wh/km" data-en="Direct Wh/km">مباشر Wh/km</option><option value="road" data-ar="حمل طريق (سرعة ثابتة مبسّط)" data-en="Road load (simplified steady speed)">حمل طريق (سرعة ثابتة مبسّط)</option></select></label>
+<label class="f"><span data-ar="استهلاك مباشر (Wh/km)" data-en="Direct consumption (Wh/km)">استهلاك مباشر (Wh/km)</span><input id="whkmDirect" type="number" step="any" value="160" min="0"></label>
+<label class="f"><span data-ar="كتلة المركبة الكلية (kg) — مشتركة" data-en="Total vehicle mass (kg) — shared">كتلة المركبة الكلية (kg) — مشتركة</span><input id="vehMass" type="number" step="any" value="1800" min="0"></label>
+<label class="f"><span data-ar="معامل مقاومة التدحرج Crr — مشترك" data-en="Rolling coefficient Crr — shared">معامل مقاومة التدحرج Crr — مشترك</span><input id="crr" type="number" step="any" value="0.010" min="0"></label>
+<label class="f"><span data-ar="Cd·A (m²) — مشترك" data-en="Cd·A (m²) — shared">Cd·A (m²) — مشترك</span><input id="cdA" type="number" step="any" value="0.55" min="0"></label>
+<label class="f"><span data-ar="سرعة ثابتة (km/h)" data-en="Steady speed (km/h)">سرعة ثابتة (km/h)</span><input id="speed" type="number" step="any" value="90" min="0"></label>
+<label class="f"><span data-ar="ميل الطريق (%)" data-en="Road grade (%)">ميل الطريق (%)</span><input id="grade" type="number" step="any" value="0"></label>
+<label class="f"><span data-ar="كفاءة مجموعة الدفع (0–1) — مشتركة" data-en="Drivetrain efficiency (0–1) — shared">كفاءة مجموعة الدفع (0–1) — مشتركة</span><input id="driveEff" type="number" step="any" value="0.90" min="0" max="1"></label>
+<label class="f"><span data-ar="أحمال مساعدة (kW)" data-en="Auxiliary loads (kW)">أحمال مساعدة (kW)</span><input id="auxKw" type="number" step="any" value="0.4" min="0"></label>
+<label class="f"><span data-ar="سعر الكهرباء ($/kWh)" data-en="Electricity price ($/kWh)">سعر الكهرباء ($/kWh)</span><input id="price" type="number" step="any" value="0.15" min="0"></label>
+<label class="f"><span data-ar="عامل انبعاث الشبكة (gCO₂/kWh، مدخل)" data-en="Grid emission factor (gCO₂/kWh, input)">عامل انبعاث الشبكة (gCO₂/kWh، مدخل)</span><input id="gridCo2" type="number" step="any" value="400" min="0"></label>
+</div>
+<div class="err" id="err2" role="alert"></div>
+<div class="res" id="res2"></div>
+</section>
+
+<section class="card" id="motor">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span data-ar="3 — المحرك والأداء (مبسّط موسوم)" data-en="3 — Motor &amp; performance (simplified, labelled)">3 — المحرك والأداء (مبسّط موسوم)</span></h2>
+<p class="note" data-ar="عزم العجلة وقوة الجر من عزم المحرك ونسبة التروس ونصف قطر العجلة والكفاءة. السرعة القصوى تقدير من توازن القدرة مع حمل الطريق (حل عددي بالتنصيف، ميل 0%). زمن 0–100 تقدير مبسّط موسوم بتكامل عددي: قوة محدودة بالعزم عند السرعات الواطئة وبالقدرة الثابتة بعدها، ناقص حمل الطريق. قابلية الصعود عند سرعة واطئة من قوة الجر القصوى. يستخدم كتلة المركبة ومعاملات الطريق من القسم 2. لا حدود دورات محرك ولا انزلاق إطارات ولا نقل وزن." data-en="Wheel torque and tractive force from motor torque, gear ratio, wheel radius and efficiency. Top speed is estimated from power vs road-load balance (numerical bisection, 0% grade). 0–100 time is a labelled simplified numerical integration: torque-capped force at low speed, constant-power after, minus road load. Low-speed gradeability from peak tractive force. Uses vehicle mass and road coefficients from section 2. No motor rpm limit, tyre slip or weight transfer.">عزم العجلة وقوة الجر من عزم المحرك ونسبة التروس ونصف قطر العجلة والكفاءة. السرعة القصوى تقدير من توازن القدرة مع حمل الطريق (حل عددي بالتنصيف، ميل 0%). زمن 0–100 تقدير مبسّط موسوم بتكامل عددي: قوة محدودة بالعزم عند السرعات الواطئة وبالقدرة الثابتة بعدها، ناقص حمل الطريق. قابلية الصعود عند سرعة واطئة من قوة الجر القصوى. يستخدم كتلة المركبة ومعاملات الطريق من القسم 2. لا حدود دورات محرك ولا انزلاق إطارات ولا نقل وزن.</p>
+<div class="grid">
+<label class="f"><span data-ar="قدرة المحرك القصوى (kW)" data-en="Peak motor power (kW)">قدرة المحرك القصوى (kW)</span><input id="motKw" type="number" step="any" value="150" min="0"></label>
+<label class="f"><span data-ar="عزم المحرك الأقصى (N·m)" data-en="Peak motor torque (N·m)">عزم المحرك الأقصى (N·m)</span><input id="motTorque" type="number" step="any" value="310" min="0"></label>
+<label class="f"><span data-ar="نسبة التروس الكلية" data-en="Overall gear ratio">نسبة التروس الكلية</span><input id="gear" type="number" step="any" value="9" min="0"></label>
+<label class="f"><span data-ar="نصف قطر العجلة (m)" data-en="Wheel radius (m)">نصف قطر العجلة (m)</span><input id="wheelR" type="number" step="any" value="0.34" min="0"></label>
+<label class="f"><span data-ar="كفاءة نقل الحركة (0–1)" data-en="Transmission efficiency (0–1)">كفاءة نقل الحركة (0–1)</span><input id="motEff" type="number" step="any" value="0.92" min="0" max="1"></label>
+</div>
+<div class="err" id="err3" role="alert"></div>
+<div class="res" id="res3"></div>
+</section>
+
+<section class="card" id="charging">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><span data-ar="4 — الشحن" data-en="4 — Charging">4 — الشحن</span></h2>
+<p class="note" data-ar="الطاقة المضافة من فرق SOC وطاقة الحزمة (القسم 1). زمن قدرة ثابتة، وزمن تقديري بتناقص CC–CV مبسّط موسوم: قدرة كاملة حتى 80% SOC ثم تناقص خطي إلى 25% من القدرة عند 100% (تكامل عددي). كفاءة الشحن تحوّل قدرة الشاحن إلى قدرة داخلة للبطارية، والكلفة على طاقة الشبكة. كم مدى تُضاف بالساعة تستخدم استهلاك القسم 2." data-en="Energy added from the SOC difference and pack energy (section 1). Constant-power time, plus a labelled simplified CC–CV taper estimate: full power to 80% SOC, then linear taper to 25% of power at 100% (numerical integration). Charging efficiency converts charger power to power into the battery; cost is on grid energy. Range km added per hour uses section 2 consumption.">الطاقة المضافة من فرق SOC وطاقة الحزمة (القسم 1). زمن قدرة ثابتة، وزمن تقديري بتناقص CC–CV مبسّط موسوم: قدرة كاملة حتى 80% SOC ثم تناقص خطي إلى 25% من القدرة عند 100% (تكامل عددي). كفاءة الشحن تحوّل قدرة الشاحن إلى قدرة داخلة للبطارية، والكلفة على طاقة الشبكة. كم مدى تُضاف بالساعة تستخدم استهلاك القسم 2.</p>
+<div class="grid">
+<label class="f"><span data-ar="قدرة الشاحن (kW)" data-en="Charger power (kW)">قدرة الشاحن (kW)</span><input id="chKw" type="number" step="any" value="150" min="0"></label>
+<label class="f"><span data-ar="كفاءة الشحن (0–1)" data-en="Charging efficiency (0–1)">كفاءة الشحن (0–1)</span><input id="chEff" type="number" step="any" value="0.94" min="0" max="1"></label>
+<label class="f"><span data-ar="SOC البداية (%)" data-en="Start SOC (%)">SOC البداية (%)</span><input id="socStart" type="number" step="any" value="10" min="0" max="100"></label>
+<label class="f"><span data-ar="SOC الهدف (%)" data-en="Target SOC (%)">SOC الهدف (%)</span><input id="socTarget" type="number" step="any" value="90" min="0" max="100"></label>
+</div>
+<div class="err" id="err4" role="alert"></div>
+<div class="res" id="res4"></div>
+<div class="chartbox"><h3 data-ar="قدرة الشحن الداخلة للبطارية مقابل SOC (نموذج التناقص المبسّط)" data-en="Charging power into battery vs SOC (simplified taper model)">قدرة الشحن الداخلة للبطارية مقابل SOC (نموذج التناقص المبسّط)</h3><canvas class="chart" id="chCharge" role="img" aria-label="Charging power versus state of charge chart"></canvas></div>
+</section>
+
+<section class="card" id="thermal">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 4a2 2 0 014 0v9.3a4.5 4.5 0 11-4 0V4z"/><circle cx="12" cy="17.5" r="1.6"/></svg><span data-ar="5 — الحرارة (نموذج مجمّع مبسّط موسوم)" data-en="5 — Thermal (simplified lumped model, labelled)">5 — الحرارة (نموذج مجمّع مبسّط موسوم)</span></h2>
+<p class="note" data-ar="حرارة جول I²R من مقاومة الحزمة والتيار اللذين تدخلهما، وإزالة حرارة بمعامل hA واحد تدخله: فرق حرارة مستقر ΔT = Q/hA ومنحنى عابر بسعة حرارية مجمّعة (كتلة الحزمة من القسم 1 × حرارة نوعية تدخلها). نموذج تعليمي مجمّع — ليس تصميماً حرارياً ولا أداة سلامة ولا يتنبأ بدرجات حرارة الخلايا الحقيقية." data-en="Joule heat I²R from the pack resistance and current you enter, heat removal by a single hA coefficient you enter: steady ΔT = Q/hA and a lumped-capacitance transient curve (pack mass from section 1 × specific heat you enter). An educational lumped model — not a thermal design or safety tool, and it does not predict real cell temperatures.">حرارة جول I²R من مقاومة الحزمة والتيار اللذين تدخلهما، وإزالة حرارة بمعامل hA واحد تدخله: فرق حرارة مستقر ΔT = Q/hA ومنحنى عابر بسعة حرارية مجمّعة (كتلة الحزمة من القسم 1 × حرارة نوعية تدخلها). نموذج تعليمي مجمّع — ليس تصميماً حرارياً ولا أداة سلامة ولا يتنبأ بدرجات حرارة الخلايا الحقيقية.</p>
+<div class="grid">
+<label class="f"><span data-ar="مقاومة الحزمة (mΩ)" data-en="Pack resistance (mΩ)">مقاومة الحزمة (mΩ)</span><input id="packR" type="number" step="any" value="80" min="0"></label>
+<label class="f"><span data-ar="تيار التفريغ/الشحن (A)" data-en="Discharge/charge current (A)">تيار التفريغ/الشحن (A)</span><input id="currentA" type="number" step="any" value="250" min="0"></label>
+<label class="f"><span data-ar="معامل إزالة الحرارة hA (W/K)" data-en="Heat-removal coefficient hA (W/K)">معامل إزالة الحرارة hA (W/K)</span><input id="hA" type="number" step="any" value="400" min="0"></label>
+<label class="f"><span data-ar="حرارة نوعية للحزمة (J/kg·K)" data-en="Pack specific heat (J/kg·K)">حرارة نوعية للحزمة (J/kg·K)</span><input id="cp" type="number" step="any" value="1000" min="0"></label>
+<label class="f"><span data-ar="حرارة المحيط (°C)" data-en="Ambient temperature (°C)">حرارة المحيط (°C)</span><input id="amb" type="number" step="any" value="25"></label>
+</div>
+<div class="err" id="err5" role="alert"></div>
+<div class="res" id="res5"></div>
+<div class="chartbox"><h3 data-ar="حرارة الحزمة العابرة مقابل الزمن (نموذج مجمّع)" data-en="Transient pack temperature vs time (lumped model)">حرارة الحزمة العابرة مقابل الزمن (نموذج مجمّع)</h3><canvas class="chart" id="chThermal" role="img" aria-label="Pack temperature versus time chart"></canvas></div>
+</section>
+
+<section class="card" id="degradation">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5l6 6 4-4 8 8M21 15v-6h-6"/></svg><span data-ar="6 — التدهور (تجريبي مبسّط موسوم)" data-en="6 — Degradation (empirical simplified, labelled)">6 — التدهور (تجريبي مبسّط موسوم)</span></h2>
+<p class="note" data-ar="شيخوخة دورات: دورات مكافئة كاملة EFC = دورات/سنة × سنوات × عمق التفريغ، بمعامل فقد لكل EFC تدخله. شيخوخة تقويمية بأسلوب أرينيوس مبسّط موسوم: معدل أساسي عند 25°C يتضاعف كل 10°C وعامل SOC متوسط. الناتج SOH تقديري تعليمي — ليس تنبؤ عمر ولا ضماناً؛ البطاريات الحقيقية تتدهور بآليات أعقد بكثير." data-en="Cycle aging: equivalent full cycles EFC = cycles/year × years × depth of discharge, with a fade-per-EFC coefficient you enter. Calendar aging in a labelled simplified Arrhenius style: base rate at 25°C doubling every 10°C, times an average-SOC factor. The SOH output is an educational estimate — not a life prediction or warranty; real batteries degrade by far more complex mechanisms.">شيخوخة دورات: دورات مكافئة كاملة EFC = دورات/سنة × سنوات × عمق التفريغ، بمعامل فقد لكل EFC تدخله. شيخوخة تقويمية بأسلوب أرينيوس مبسّط موسوم: معدل أساسي عند 25°C يتضاعف كل 10°C وعامل SOC متوسط. الناتج SOH تقديري تعليمي — ليس تنبؤ عمر ولا ضماناً؛ البطاريات الحقيقية تتدهور بآليات أعقد بكثير.</p>
+<div class="grid">
+<label class="f"><span data-ar="السنوات" data-en="Years">السنوات</span><input id="years" type="number" step="any" value="8" min="0"></label>
+<label class="f"><span data-ar="دورات بالسنة" data-en="Cycles per year">دورات بالسنة</span><input id="cycYr" type="number" step="any" value="150" min="0"></label>
+<label class="f"><span data-ar="عمق التفريغ لكل دورة (%)" data-en="Depth of discharge per cycle (%)">عمق التفريغ لكل دورة (%)</span><input id="dod" type="number" step="any" value="80" min="0" max="100"></label>
+<label class="f"><span data-ar="فقد لكل EFC (%/EFC، مدخل)" data-en="Fade per EFC (%/EFC, input)">فقد لكل EFC (%/EFC، مدخل)</span><input id="kCyc" type="number" step="any" value="0.006" min="0"></label>
+<label class="f"><span data-ar="معدل تقويمي أساسي عند 25°C (%/سنة)" data-en="Calendar base rate at 25°C (%/year)">معدل تقويمي أساسي عند 25°C (%/سنة)</span><input id="calBase" type="number" step="any" value="0.8" min="0"></label>
+<label class="f"><span data-ar="حرارة متوسطة (°C)" data-en="Average temperature (°C)">حرارة متوسطة (°C)</span><input id="avgTemp" type="number" step="any" value="30"></label>
+<label class="f"><span data-ar="SOC متوسط (%)" data-en="Average SOC (%)">SOC متوسط (%)</span><input id="avgSoc" type="number" step="any" value="60" min="0" max="100"></label>
+</div>
+<div class="err" id="err6" role="alert"></div>
+<div class="res" id="res6"></div>
+<div class="chartbox"><h3 data-ar="SOH التقديري مقابل السنوات (نموذج تجريبي مبسّط)" data-en="Estimated SOH vs years (simplified empirical model)">SOH التقديري مقابل السنوات (نموذج تجريبي مبسّط)</h3><canvas class="chart" id="chSoh" role="img" aria-label="State of health versus years chart"></canvas></div>
+</section>
+
+<section class="card" id="regen">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 109-9M3 4v5h5"/></svg><span data-ar="7 — الكبح الاسترجاعي وطاقة القيادة" data-en="7 — Regenerative braking &amp; drive energy">7 — الكبح الاسترجاعي وطاقة القيادة</span></h2>
+<p class="note" data-ar="طاقة حركية متاحة عند التباطؤ من سرعة إلى سرعة، مضروبة بكفاءة الاسترجاع وحصة مزج الكبح اللتين تدخلهما (الباقي كبح احتكاكي وخسائر). ونزول منحدر: طاقة وضع mgh بنفس العوامل. يستخدم كتلة المركبة من القسم 2. مبسّط موسوم: لا حدود قدرة محرك/بطارية ولا سرعات واطئة بلا استرجاع." data-en="Kinetic energy available slowing from one speed to another, times the regen efficiency and brake-blending share you enter (the rest is friction braking and losses). Descent: potential energy mgh with the same factors. Uses vehicle mass from section 2. Labelled simplified: no motor/battery power limits and no low-speed regen cut-off.">طاقة حركية متاحة عند التباطؤ من سرعة إلى سرعة، مضروبة بكفاءة الاسترجاع وحصة مزج الكبح اللتين تدخلهما (الباقي كبح احتكاكي وخسائر). ونزول منحدر: طاقة وضع mgh بنفس العوامل. يستخدم كتلة المركبة من القسم 2. مبسّط موسوم: لا حدود قدرة محرك/بطارية ولا سرعات واطئة بلا استرجاع.</p>
+<div class="grid">
+<label class="f"><span data-ar="سرعة البداية (km/h)" data-en="Initial speed (km/h)">سرعة البداية (km/h)</span><input id="vFrom" type="number" step="any" value="60" min="0"></label>
+<label class="f"><span data-ar="سرعة النهاية (km/h)" data-en="Final speed (km/h)">سرعة النهاية (km/h)</span><input id="vTo" type="number" step="any" value="0" min="0"></label>
+<label class="f"><span data-ar="كفاءة الاسترجاع (0–1)" data-en="Regen efficiency (0–1)">كفاءة الاسترجاع (0–1)</span><input id="regenEff" type="number" step="any" value="0.65" min="0" max="1"></label>
+<label class="f"><span data-ar="حصة مزج الكبح الاسترجاعي (%)" data-en="Regen brake-blending share (%)">حصة مزج الكبح الاسترجاعي (%)</span><input id="blend" type="number" step="any" value="70" min="0" max="100"></label>
+<label class="f"><span data-ar="نزول منحدر (m)" data-en="Descent drop (m)">نزول منحدر (m)</span><input id="descentM" type="number" step="any" value="100" min="0"></label>
+</div>
+<div class="err" id="err7" role="alert"></div>
+<div class="res" id="res7"></div>
+</section>
+
+<section class="card" id="csv">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V9M10 20V4M16 20v-8M22 20H2"/></svg><span data-ar="8 — تحليل دورة قيادة CSV (صارم)" data-en="8 — Drive-cycle CSV analysis (strict)">8 — تحليل دورة قيادة CSV (صارم)</span></h2>
+<p class="note" data-ar="الأعمدة بالضبط: <code>time_s,speed_kmh</code> أو مع <code>elevation_m</code> اختيارياً. تحليل صارم: زمن متزايد تماماً، سرعة 0–400 km/h، أرقام صالحة فقط، بلا تطبيع صامت، حد 5000 صف، وأخطاء برقم السطر. المسافة بتكامل شبه منحرف، والطاقة تقدير نموذج حمل طريق موسوم (ليست قياساً): تسارع من فرق السرعة + تدحرج + هواء + ميل من الارتفاع إن وُجد، قدرة موجبة ÷ كفاءة الدفع وسالبة × كفاءة استرجاع بسقف قدرة استرجاع. العيّنة المحمّلة اصطناعية موسومة — ليست دورة قيادة حقيقية. ميل الارتفاع يُقيَّد عند ±60% في النموذج." data-en="Columns exactly: <code>time_s,speed_kmh</code> or with optional <code>elevation_m</code>. Strict parsing: strictly increasing time, speed 0–400 km/h, valid numbers only, no silent normalization, 5000-row cap, errors with line numbers. Distance by trapezoidal integration; energy is a labelled road-load model estimate (not a measurement): acceleration from speed difference + rolling + aero + grade from elevation if present, positive power ÷ drivetrain efficiency, negative × regen efficiency with a regen power cap. The loaded sample is labelled synthetic — not a real drive cycle. Elevation grade is clamped to ±60% in the model.">الأعمدة بالضبط: <code>time_s,speed_kmh</code> أو مع <code>elevation_m</code> اختيارياً. تحليل صارم: زمن متزايد تماماً، سرعة 0–400 km/h، أرقام صالحة فقط، بلا تطبيع صامت، حد 5000 صف، وأخطاء برقم السطر. المسافة بتكامل شبه منحرف، والطاقة تقدير نموذج حمل طريق موسوم (ليست قياساً): تسارع من فرق السرعة + تدحرج + هواء + ميل من الارتفاع إن وُجد، قدرة موجبة ÷ كفاءة الدفع وسالبة × كفاءة استرجاع بسقف قدرة استرجاع. العيّنة المحمّلة اصطناعية موسومة — ليست دورة قيادة حقيقية. ميل الارتفاع يُقيَّد عند ±60% في النموذج.</p>
+<div class="grid">
+<label class="f"><span data-ar="سقف قدرة الاسترجاع (kW)" data-en="Regen power cap (kW)">سقف قدرة الاسترجاع (kW)</span><input id="regenCap" type="number" step="any" value="80" min="0"></label>
+</div>
+<p><label for="csvText"><strong data-ar="نص CSV" data-en="CSV text">نص CSV</strong></label></p>
+<textarea id="csvText" lang="en" spellcheck="false" aria-describedby="csvStatus"></textarea>
+<div class="rowbtns">
+<button class="btn" id="csvAnalyze" type="button" data-ar="تحليل CSV" data-en="Analyze CSV">تحليل CSV</button>
+<button class="btn ghost" id="csvSample" type="button" data-ar="تحميل العيّنة الاصطناعية الموسومة" data-en="Load labelled synthetic sample">تحميل العيّنة الاصطناعية الموسومة</button>
+<label class="btn ghost" id="csvFileLabel" tabindex="0" role="button" for="csvFile" data-ar="استيراد ملف CSV" data-en="Import CSV file">استيراد ملف CSV</label>
+<input id="csvFile" type="file" accept=".csv,text/csv,text/plain" hidden>
+<button class="btn ghost" id="csvClear" type="button" data-ar="مسح" data-en="Clear">مسح</button>
+</div>
+<p class="note" id="csvStatus" role="status"></p>
+<div class="err" id="err8" role="alert"></div>
+<div class="res" id="res8"></div>
+<div class="chartbox"><h3 data-ar="منحنى السرعة مقابل الزمن (من CSV)" data-en="Speed profile vs time (from CSV)">منحنى السرعة مقابل الزمن (من CSV)</h3><canvas class="chart" id="chCsv" role="img" aria-label="Speed versus time chart"></canvas></div>
+</section>
+
+<section class="card" id="equations">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9"/></svg><span data-ar="المعادلات والمراجع وحدود النموذج" data-en="Equations, references &amp; model limits">المعادلات والمراجع وحدود النموذج</span></h2>
+<div class="eq"><code>V_pack = S·V_cell; Ah_pack = P·Ah_cell; E = V·Ah/1000 kWh; m_pack = S·P·m_cell·overhead</code></div>
+<div class="eq"><code>F_road = Crr·m·g·cosθ + ½·ρ·CdA·v² + m·g·sinθ; ρ = 1.225 kg/m³; g = 9.81 m/s²</code></div>
+<div class="eq"><code>Wh/km (road) = ((F_road·v/1000) / η_drive + P_aux_kW) × 1000 / v_kmh … steady speed, simplified</code></div>
+<div class="eq"><code>Range = E_usable·1000 / (Wh/km); cost/100km = Wh/km·0.1·price; CO₂ g/km = Wh/km/1000·grid factor</code></div>
+<div class="eq"><code>T_wheel = T_motor·gear·η; F_tractive = T_wheel / r_wheel; top speed: F_road(v) = min(F_tractive, P_wheel/v) (bisection)</code></div>
+<div class="eq"><code>Charging taper (simplified): full power ≤80% SOC, linear to 25% at 100% SOC; t = ∫ dE/P(SOC)</code></div>
+<div class="eq"><code>Q = I²R; ΔT_steady = Q/hA; T(t) = T_amb + ΔT(1−e^(−t/τ)), τ = m·cp/hA (lumped)</code></div>
+<div class="eq"><code>EFC = cycles·years·DoD; calendar rate = base·2^((T−25)/10)·(0.5+SOC_avg/100) (empirical)</code></div>
+<div class="eq"><code>E_kin = ½m(v₁²−v₂²); E_descent = m·g·h; recovered = E·η_regen·blend share</code></div>
+<p class="note" data-ar="مراجع تعليمية: كتب هندسة المركبات الكهربائية (حمل الطريق ومعادلات الجر القياسية)، أدبيات بطاريات الليثيوم أيون حول SOC وC-rate وشيخوخة الدورات/التقويم (مفاهيم عامة)، ومفهوم تناقص قدرة الشحن CC–CV العام. لا ادعاء مطابقة لأي معيار، ولا قياسات حقيقية: كل النتائج من مدخلاتك ونماذج موسومة. التفاصيل في docs/MODEL_NOTES.md وdocs/REFERENCES.md داخل المستودع." data-en="Educational references: electric-vehicle engineering texts (standard road-load and tractive-effort equations), lithium-ion literature on SOC, C-rate and cycle/calendar aging (general concepts), and the general CC–CV charging-taper concept. No standards compliance is claimed and there are no real measurements: every result comes from your inputs and labelled models. Details in docs/MODEL_NOTES.md and docs/REFERENCES.md in the repository.">مراجع تعليمية: كتب هندسة المركبات الكهربائية (حمل الطريق ومعادلات الجر القياسية)، أدبيات بطاريات الليثيوم أيون حول SOC وC-rate وشيخوخة الدورات/التقويم (مفاهيم عامة)، ومفهوم تناقص قدرة الشحن CC–CV العام. لا ادعاء مطابقة لأي معيار، ولا قياسات حقيقية: كل النتائج من مدخلاتك ونماذج موسومة. التفاصيل في docs/MODEL_NOTES.md وdocs/REFERENCES.md داخل المستودع.</p>
+<p class="note" data-ar="طريقة الاستخدام: 1) راجع اللوحة بالقيم الافتراضية التعليمية. 2) عدّل مدخلات أي قسم — تتحدث النتائج واللوحة والرسوم فوراً بلا زر حساب. 3) في القسم 8 الصق CSV خاصاً بك ثم اضغط تحليل (الاستيراد من ملف يحلّل تلقائياً). 4) صدّر CSV/JSON من اللوحة. 5) اسأل صابونة AI عن قيمك الحالية (مثلاً: كم المدى الحالي؟) أو سؤالاً عاماً." data-en="How to use: 1) Review the dashboard with the educational defaults. 2) Edit any section's inputs — results, dashboard and charts update instantly, no calculate button. 3) In section 8 paste your own CSV and press Analyze (file import analyzes automatically). 4) Export CSV/JSON from the dashboard. 5) Ask Sabouna AI about your current values (e.g. what is the current range?) or a general question.">طريقة الاستخدام: 1) راجع اللوحة بالقيم الافتراضية التعليمية. 2) عدّل مدخلات أي قسم — تتحدث النتائج واللوحة والرسوم فوراً بلا زر حساب. 3) في القسم 8 الصق CSV خاصاً بك ثم اضغط تحليل (الاستيراد من ملف يحلّل تلقائياً). 4) صدّر CSV/JSON من اللوحة. 5) اسأل صابونة AI عن قيمك الحالية (مثلاً: كم المدى الحالي؟) أو سؤالاً عاماً.</p>
+</section>
+
+<footer>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<p>📸 Instagram <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · 📞 <a dir="ltr" href="tel:+17633422732">+17633422732</a> · <a dir="ltr" href="tel:+447576061496">+447576061496</a></p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></p>
+<p data-ar="تعليمي فقط — ليس تصميم بطارية/BMS/شحن ولا اعتماد سلامة." data-en="Educational only — not battery/BMS/charging design or safety certification.">تعليمي فقط — ليس تصميم بطارية/BMS/شحن ولا اعتماد سلامة.</p>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="افتح مساعدة صابونة AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="sabPanel">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span><span class="mouth"></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI assistant">
+<div id="sabHead"><span data-ar="صابونة AI — مساعدة المختبر" data-en="Sabouna AI — lab assistant">صابونة AI — مساعدة المختبر</span><button class="btn ghost" id="sabClose" type="button" aria-label="Close">✕</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<form id="sabForm">
+<input id="sabInput" type="text" dir="auto" autocomplete="off" aria-label="اسأل صابونة AI" data-ar-ph="اسأل عن قيمك الحالية أو سؤالاً عاماً…" data-en-ph="Ask about your current values or a general question…" placeholder="اسأل عن قيمك الحالية أو سؤالاً عاماً…">
+<button class="btn" id="sabSend" type="submit" data-ar="إرسال" data-en="Send">إرسال</button>
+</form>
+</div>
+<script>
+"use strict";
+var LANG="ar";
+function L(ar,en){return LANG==="ar"?ar:en;}
+function $(id){return document.getElementById(id);}
+function fin(x){return typeof x==="number"&&isFinite(x);}
+var FMT_CACHE={};
+function fmt(x,d){if(!fin(x))return "—";if(Math.abs(x)>=1e15)return x.toExponential(2);
+ if(!FMT_CACHE[d])FMT_CACHE[d]=new Intl.NumberFormat("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+ return FMT_CACHE[d].format(x);}
+function num(id){var v=$(id).value.trim();if(v==="")return NaN;var n=Number(v);return fin(n)?n:NaN;}
+var S={}; /* live computed state; null = unavailable/invalid */
+var csvAnalyzed=false,csvSynthetic=true;
+var KPI_DEFS=[
+ ["packKwh",2,"kWh","طاقة الحزمة","Pack energy"],
+ ["usableKwh",2,"kWh","طاقة قابلة للاستخدام","Usable energy"],
+ ["packV",1,"V","جهد الحزمة","Pack voltage"],
+ ["rangeKm",0,"km","المدى التقديري","Estimated range"],
+ ["whkm",0,"Wh/km","الاستهلاك","Consumption"],
+ ["cost100",2,"$/100km","كلفة 100 كم","Cost per 100 km"],
+ ["chargeTimeH",2,"h","زمن الشحن التقديري (تناقص)","Estimated charge time (tapered)"],
+ ["kmPerHour",0,"km/h","مدى مضاف/ساعة شحن","Range added per charge hour"],
+ ["zero100",1,"s","0–100 تقديري مبسّط","0–100 simplified estimate"],
+ ["topSpeed",0,"km/h","سرعة قصوى تقديرية","Estimated top speed"],
+ ["dT",1,"K","ΔT حراري مستقر","Steady thermal ΔT"],
+ ["soh",1,"%","SOH تقديري بعد السنوات المدخلة","Estimated SOH after entered years"],
+ ["regenWh",1,"Wh","استرجاع لكل توقف","Regen per stop"],
+ ["csvWhkm",0,"Wh/km","استهلاك CSV (نموذج)","CSV consumption (model)"]
+];
+function renderKpis(){
+ var h="";
+ for(var i=0;i<KPI_DEFS.length;i++){var d=KPI_DEFS[i];var v=S[d[0]];
+  h+='<div class="kpi"><div class="k">'+L(d[3],d[4])+'</div><div class="v">'+(fin(v)?fmt(v,d[1]):"—")+'</div><div class="u">'+d[2]+'</div></div>';}
+ $("kpis").innerHTML=h;
+}
+function outRows(el,rows){
+ var h="";
+ for(var i=0;i<rows.length;i++){var r=rows[i];
+  h+='<div class="out"><div class="k">'+L(r[0],r[1])+'</div><div class="v">'+(fin(r[2])?fmt(r[2],r[3]):"—")+' <span class="u">'+r[4]+'</span></div></div>';}
+ el.innerHTML=h;
+}
+function setErr(id,msg){var e=$(id);if(msg){e.textContent=msg;e.classList.add("show");}else{e.textContent="";e.classList.remove("show");}}
+function bad(){return L("مدخل غير صالح في هذا القسم — صحّح قيم هذا القسم (أرقام ضمن النطاقات المذكورة) وستعود النتائج. النتائج القديمة مُسحت.","Invalid input in this section — fix the values (numbers within the stated ranges) and results will return. Stale results were cleared.");}
+var G=9.81,RHO=1.225;
+function roadForce(m,crr,cdA,vMs,gradePct){
+ var th=Math.atan(gradePct/100);
+ return crr*m*G*Math.cos(th)+0.5*RHO*cdA*vMs*vMs+m*G*Math.sin(th);
+}
+function compute(){
+ S={csvWhkm:(S&&fin(S.csvWhkm))?S.csvWhkm:null,csv:S?S.csv:null};
+ /* ---- 1 Pack ---- */
+ var cV=num("cV"),cAh=num("cAh"),nS=num("nS"),nP=num("nP"),cMass=num("cMass"),ov=num("overhead"),pk=num("pkPower"),sMin=num("socMin"),sMax=num("socMax");
+ var ok1=fin(cV)&&cV>0&&cV<=100&&fin(cAh)&&cAh>0&&cAh<=10000&&fin(nS)&&nS>=1&&nS<=2000&&Math.floor(nS)===nS&&fin(nP)&&nP>=1&&nP<=2000&&Math.floor(nP)===nP&&fin(cMass)&&cMass>0&&cMass<=100&&fin(ov)&&ov>=1&&ov<=5&&fin(pk)&&pk>=0&&pk<=10000&&fin(sMin)&&sMin>=0&&sMin<=100&&fin(sMax)&&sMax>=0&&sMax<=100&&sMax>sMin;
+ if(ok1){
+  S.packV=nS*cV;S.packAh=nP*cAh;S.packKwh=S.packV*S.packAh/1000;S.cells=nS*nP;
+  S.packMass=S.cells*cMass*ov;S.specWhKg=S.packKwh*1000/S.packMass;
+  S.cRate=pk/S.packKwh;S.usableKwh=S.packKwh*(sMax-sMin)/100;S.cellWh=cV*cAh;
+  setErr("err1",null);
+  outRows($("res1"),[
+   ["جهد الحزمة الاسمي","Nominal pack voltage",S.packV,1,"V"],
+   ["سعة الحزمة","Pack capacity",S.packAh,1,"Ah"],
+   ["طاقة الحزمة","Pack energy",S.packKwh,2,"kWh"],
+   ["عدد الخلايا الكلي","Total cell count",S.cells,0,""],
+   ["كتلة الحزمة (مع عامل العبء الموسوم)","Pack mass (with labelled overhead)",S.packMass,1,"kg"],
+   ["الطاقة النوعية للحزمة","Pack specific energy",S.specWhKg,0,"Wh/kg"],
+   ["معدل C عند القدرة المدخلة","C-rate at entered power",S.cRate,2,"C"],
+   ["طاقة قابلة للاستخدام ضمن نافذة SOC","Usable energy in SOC window",S.usableKwh,2,"kWh"],
+   ["طاقة الخلية الواحدة","Single-cell energy",S.cellWh,1,"Wh"]
+  ]);
+ }else{setErr("err1",bad());outRows($("res1"),[["طاقة الحزمة","Pack energy",null,2,"kWh"]]);}
+ /* ---- shared vehicle inputs ---- */
+ var m=num("vehMass"),crr=num("crr"),cdA=num("cdA"),dEff=num("driveEff");
+ var vehBase=fin(m)&&m>0&&m<=100000&&fin(crr)&&crr>=0&&crr<=0.2&&fin(cdA)&&cdA>=0&&cdA<=5;
+ var vehOk=vehBase&&fin(dEff)&&dEff>=0.05&&dEff<=1;
+ S.vehOk=vehOk;S.vehBase=vehBase;S.m=m;S.crr=crr;S.cdA=cdA;S.dEff=dEff;
+ /* ---- 2 Range ---- */
+ var mode=$("consMode").value,whD=num("whkmDirect"),spd=num("speed"),grade=num("grade"),aux=num("auxKw"),price=num("price"),grid=num("gridCo2");
+ S.price=price;
+ var ok2=fin(price)&&price>=0&&price<=100&&fin(grid)&&grid>=0&&grid<=10000;
+ ["speed","grade","auxKw"].forEach(function(id){var el=$(id);el.disabled=(mode==="direct");el.parentNode.style.opacity=(mode==="direct")?"0.45":"1";});
+ var wd=$("whkmDirect");wd.disabled=(mode!=="direct");wd.parentNode.style.opacity=(mode!=="direct")?"0.45":"1";
+ var whkm=null,roadKw=null,roadF=null;
+ if(ok2&&mode==="direct"){if(fin(whD)&&whD>0&&whD<=5000)whkm=whD;else ok2=false;}
+ if(ok2&&mode==="road"){
+  if(vehOk&&fin(aux)&&aux>=0&&aux<=100&&fin(spd)&&spd>0&&spd<=400&&fin(grade)&&grade>=-60&&grade<=60){
+   var v=spd/3.6;roadF=roadForce(m,crr,cdA,v,grade);roadKw=roadF*v/1000/dEff+aux;
+   if(roadKw>0)whkm=roadKw*1000/spd;else ok2=false;
+  }else ok2=false;
+ }
+ if(ok2&&fin(whkm)){
+  S.whkm=whkm;S.rangeKm=fin(S.usableKwh)?S.usableKwh*1000/whkm:null;
+  S.kwh100=whkm/10;S.cost100=S.kwh100*price;S.co2=whkm/1000*grid;
+  S.roadF=roadF;S.roadKw=roadKw;
+  setErr("err2",null);
+  var rows2=[
+   ["الاستهلاك المستخدم","Consumption used",whkm,0,"Wh/km"],
+   ["المدى من الطاقة القابلة للاستخدام","Range from usable energy",S.rangeKm,0,"km"],
+   ["طاقة لكل 100 كم","Energy per 100 km",S.kwh100,1,"kWh/100km"],
+   ["كلفة لكل 100 كم","Cost per 100 km",S.cost100,2,"$/100km"],
+   ["CO₂ لكل كم (بعامل الشبكة المدخل)","CO₂ per km (entered grid factor)",S.co2,0,"g/km"]
+  ];
+  if(mode==="road"){rows2.push(["قوة حمل الطريق عند السرعة","Road-load force at speed",roadF,0,"N"]);
+   rows2.push(["قدرة بطارية للسير الثابت (مبسّط)","Battery power, steady cruise (simplified)",roadKw,1,"kW"]);}
+  outRows($("res2"),rows2);
+ }else{setErr("err2",bad());outRows($("res2"),[["المدى","Range",null,0,"km"]]);}
+ /* ---- 3 Motor ---- */
+ var motKw=num("motKw"),motT=num("motTorque"),gear=num("gear"),wr=num("wheelR"),mEff=num("motEff");
+ var ok3=vehBase&&fin(motKw)&&motKw>0&&motKw<=5000&&fin(motT)&&motT>0&&motT<=20000&&fin(gear)&&gear>=0.1&&gear<=100&&fin(wr)&&wr>=0.05&&wr<=2&&fin(mEff)&&mEff>=0.05&&mEff<=1;
+ if(ok3){
+  S.wheelTorque=motT*gear*mEff;S.tractive=S.wheelTorque/wr;
+  var pWheel=motKw*mEff*1000;
+  /* top speed: bisection P = F(v)*v, grade 0 */
+  var lo=0,hi=120; /* m/s; force cap and power cap both applied */
+  function availF(v){return Math.min(S.tractive,v>0.5?pWheel/v:S.tractive);}
+  if(roadForce(m,crr,cdA,hi,0)<availF(hi)){S.topSpeed=null;}
+  else if(roadForce(m,crr,cdA,0,0)>=availF(0)){S.topSpeed=0;}
+  else{for(var i=0;i<80;i++){var mid=(lo+hi)/2;if(roadForce(m,crr,cdA,mid,0)<availF(mid))lo=mid;else hi=mid;}S.topSpeed=lo*3.6;}
+  /* 0-100 simplified integration */
+  var vT=100/3.6,vv=0,t=0,dt=0.01,guard=0;
+  while(vv<vT&&guard<60000){
+   var fCap=S.tractive;
+   var fPow=vv>0.5?pWheel/vv:fCap;
+   var f=Math.min(fCap,fPow)-roadForce(m,crr,cdA,vv,0);
+   if(f<=0){t=null;break;}
+   vv+=f/m*dt;t+=dt;guard++;
+  }
+  S.zero100=(t!==null&&vv>=vT)?t:null;
+  var sinT=(S.tractive-crr*m*G)/(m*G);
+  S.gradePct=(sinT>=-1&&sinT<1)?Math.tan(Math.asin(Math.max(-1,sinT)))*100:null;
+  if(sinT>=1)S.gradePct=null;
+  setErr("err3",null);
+  outRows($("res3"),[
+   ["عزم العجلة","Wheel torque",S.wheelTorque,0,"N·m"],
+   ["قوة الجر القصوى","Peak tractive force",S.tractive,0,"N"],
+   ["سرعة قصوى تقديرية (توازن قدرة، مبسّط)","Estimated top speed (power balance, simplified)",S.topSpeed,0,"km/h"],
+   ["0–100 km/h تقديري مبسّط موسوم","0–100 km/h labelled simplified estimate",S.zero100,1,"s"],
+   ["قابلية صعود عند سرعة واطئة","Low-speed gradeability",S.gradePct,1,"%"],
+   ["تسارع ابتدائي تقريبي","Approx. initial acceleration",(S.tractive-crr*m*G)/m,2,"m/s²"]
+  ]);
+ }else{setErr("err3",bad());outRows($("res3"),[["قوة الجر","Tractive force",null,0,"N"]]);}
+ /* ---- 4 Charging ---- */
+ var chKw=num("chKw"),chEff=num("chEff"),socA=num("socStart"),socB=num("socTarget");
+ var ok4=fin(S.packKwh)&&fin(chKw)&&chKw>0&&chKw<=2000&&fin(chEff)&&chEff>=0.05&&chEff<=1&&fin(socA)&&socA>=0&&socA<=100&&fin(socB)&&socB>=0&&socB<=100&&socB>socA;
+ S.chargeCurve=null;
+ if(ok4){
+  var pBatt=chKw*chEff;
+  S.chargeEnergy=S.packKwh*(socB-socA)/100;
+  S.gridEnergy=S.chargeEnergy/chEff;
+  S.chargeConstH=S.chargeEnergy/pBatt;
+  /* tapered integration over SOC */
+  var steps=2000,tH=0,curve=[];
+  for(var j=0;j<steps;j++){
+   var soc=socA+(socB-socA)*(j+0.5)/steps;
+   var f=soc<=80?1:1-0.75*(soc-80)/20;
+   var dE=S.packKwh*(socB-socA)/100/steps;
+   tH+=dE/(pBatt*f);
+  }
+  for(var s2=0;s2<=100;s2+=2){var ff=s2<=80?1:1-0.75*(s2-80)/20;curve.push([s2,pBatt*ff]);}
+  S.chargeCurve=curve;
+  S.chargeTimeH=tH;
+  S.avgChargeKw=S.chargeEnergy/tH;
+  S.chargeC=S.avgChargeKw/S.packKwh;
+  S.chargeCost=fin(price)&&price>=0&&price<=100?S.gridEnergy*price:null;
+  S.kmPerHour=fin(S.whkm)&&S.whkm>0?S.avgChargeKw*1000/S.whkm:null;
+  S.rangeAdded=fin(S.whkm)&&S.whkm>0?S.chargeEnergy*1000/S.whkm:null;
+  setErr("err4",null);
+  outRows($("res4"),[
+   ["طاقة مضافة للبطارية","Energy added to battery",S.chargeEnergy,2,"kWh"],
+   ["طاقة مسحوبة من الشبكة","Energy drawn from grid",S.gridEnergy,2,"kWh"],
+   ["زمن قدرة ثابتة","Constant-power time",S.chargeConstH,2,"h"],
+   ["زمن بتناقص CC–CV مبسّط موسوم","Time with labelled simplified CC–CV taper",S.chargeTimeH,2,"h"],
+   ["زمن الشحن بالتناقص (دقيقة)","Tapered charge time (minutes)",S.chargeTimeH*60,1,"min"],
+   ["متوسط قدرة الشحن للبطارية","Average charging power to battery",S.avgChargeKw,1,"kW"],
+   ["متوسط معدل C للشحن","Average charging C-rate",S.chargeC,2,"C"],
+   ["كلفة الشحنة","Cost of charge",S.chargeCost,2,"$"],
+   ["مدى مضاف لكل ساعة شحن","Range added per charging hour",S.kmPerHour,0,"km/h"],
+   ["مدى مضاف إجمالاً","Total range added",S.rangeAdded,0,"km"]
+  ]);
+ }else{setErr("err4",fin(S.packKwh)?bad():L("يحتاج قسم الحزمة (1) صالحاً أولاً.","Needs a valid pack section (1) first."));outRows($("res4"),[["زمن الشحن","Charge time",null,2,"h"]]);}
+ compute2();
+}
+function compute2(){
+ /* ---- 5 Thermal ---- */
+ var rMohm=num("packR"),cur=num("currentA"),hA=num("hA"),cp=num("cp"),amb=num("amb");
+ var ok5=fin(S.packMass)&&fin(cur)&&fin(rMohm)&&fin(hA)&&hA>=0.1&&(cur*cur*(rMohm/1000)/hA)<=1e6&&fin(rMohm)&&rMohm>=0&&rMohm<=100000&&fin(cur)&&cur>=0&&cur<=10000&&fin(hA)&&hA>=0.1&&hA<=1e6&&fin(cp)&&cp>=10&&cp<=10000&&fin(amb)&&amb>=-60&&amb<=80;
+ S.thermalCurve=null;
+ if(ok5){
+  S.heatW=cur*cur*(rMohm/1000);
+  S.dT=S.heatW/hA;
+  S.tauMin=S.packMass*cp/hA/60;
+  S.temp60=amb+S.dT*(1-Math.exp(-60/S.tauMin));
+  var tc=[];for(var t=0;t<=60;t+=2)tc.push([t,amb+S.dT*(1-Math.exp(-t/S.tauMin))]);
+  S.thermalCurve=tc;S.amb=amb;
+  setErr("err5",null);
+  outRows($("res5"),[
+   ["حرارة جول I²R","Joule heat I²R",S.heatW,0,"W"],
+   ["فرق حرارة مستقر ΔT (مجمّع)","Steady ΔT (lumped)",S.dT,1,"K"],
+   ["حرارة مستقرة تقديرية","Estimated steady temperature",amb+S.dT,1,"°C"],
+   ["ثابت زمني حراري τ","Thermal time constant τ",S.tauMin,1,"min"],
+   ["حرارة بعد 60 دقيقة (مجمّع)","Temperature after 60 min (lumped)",S.temp60,1,"°C"]
+  ]);
+ }else{setErr("err5",fin(S.packMass)?bad():L("يحتاج قسم الحزمة (1) صالحاً أولاً.","Needs a valid pack section (1) first."));outRows($("res5"),[["ΔT مستقر","Steady ΔT",null,1,"K"]]);}
+ /* ---- 6 Degradation ---- */
+ var years=num("years"),cyc=num("cycYr"),dod=num("dod"),kCyc=num("kCyc"),calBase=num("calBase"),avgT=num("avgTemp"),avgSoc=num("avgSoc");
+ var ok6=fin(years)&&years>=0&&years<=60&&fin(cyc)&&cyc>=0&&cyc<=5000&&fin(dod)&&dod>=0&&dod<=100&&fin(kCyc)&&kCyc>=0&&kCyc<=1&&fin(calBase)&&calBase>=0&&calBase<=20&&fin(avgT)&&avgT>=-40&&avgT<=80&&fin(avgSoc)&&avgSoc>=0&&avgSoc<=100;
+ S.sohCurve=null;
+ if(ok6){
+  S.efc=cyc*years*dod/100;
+  S.cycFade=S.efc*kCyc;
+  S.calRate=calBase*Math.pow(2,(avgT-25)/10)*(0.5+avgSoc/100);
+  S.calFade=S.calRate*years;
+  S.totalFade=S.cycFade+S.calFade;
+  S.soh=Math.max(0,100-S.totalFade);
+  S.fadeKwh=fin(S.packKwh)?S.packKwh*Math.min(100,S.totalFade)/100:null;
+  S.sohKwh=fin(S.packKwh)?S.packKwh*S.soh/100:null;
+  var sc=[];var yMax=Math.max(0.001,years);
+  for(var yi=0;yi<=40;yi++){var y=yMax*yi/40;var f=cyc*y*dod/100*kCyc+S.calRate*y;sc.push([y,Math.max(0,100-f)]);}
+  S.sohCurve=sc;S.years=years;
+  setErr("err6",null);
+  outRows($("res6"),[
+   ["دورات مكافئة كاملة EFC","Equivalent full cycles EFC",S.efc,0,""],
+   ["فقد دورات تقديري","Estimated cycle fade",S.cycFade,1,"%"],
+   ["معدل فقد تقويمي (أرينيوس مبسّط)","Calendar fade rate (simplified Arrhenius)",S.calRate,2,"%/yr"],
+   ["فقد تقويمي إجمالي","Total calendar fade",S.calFade,1,"%"],
+   ["SOH تقديري بعد السنوات المدخلة","Estimated SOH after entered years",S.soh,1,"%"],
+   ["سعة متبقية تقديرية","Estimated remaining capacity",S.sohKwh,2,"kWh"],
+   ["فقد سعة تقديري","Estimated capacity fade",S.fadeKwh,2,"kWh"]
+  ]);
+ }else{setErr("err6",bad());outRows($("res6"),[["SOH تقديري","Estimated SOH",null,1,"%"]]);}
+ /* ---- 7 Regen ---- */
+ var v1=num("vFrom"),v2=num("vTo"),rEff=num("regenEff"),blend=num("blend"),drop=num("descentM");
+ var ok7=S.vehBase&&fin(v1)&&v1>=0&&v1<=400&&fin(v2)&&v2>=0&&v2<=400&&v1>v2&&fin(rEff)&&rEff>=0&&rEff<=1&&fin(blend)&&blend>=0&&blend<=100&&fin(drop)&&drop>=0&&drop<=10000;
+ if(ok7){
+  var ke=0.5*S.m*(Math.pow(v1/3.6,2)-Math.pow(v2/3.6,2))/3600; /* Wh */
+  S.kinWh=ke;S.regenWh=ke*rEff*blend/100;
+  S.stopsPerKwh=S.regenWh>0?1000/S.regenWh:null;
+  var pe=S.m*G*drop/3600;
+  S.descentWh=pe*rEff*blend/100;
+  S.regenRangeKm=fin(S.whkm)&&S.whkm>0?S.regenWh/S.whkm:null;
+  setErr("err7",null);
+  outRows($("res7"),[
+   ["طاقة حركية متاحة","Available kinetic energy",ke,1,"Wh"],
+   ["مسترجع لكل توقف (مبسّط)","Recovered per stop (simplified)",S.regenWh,1,"Wh"],
+   ["توقفات لاسترجاع 1 kWh","Stops to recover 1 kWh",S.stopsPerKwh,1,""],
+   ["مدى مكافئ لكل توقف","Equivalent range per stop",S.regenRangeKm,2,"km"],
+   ["طاقة وضع النزول","Descent potential energy",pe,0,"Wh"],
+   ["مسترجع من النزول","Recovered from descent",S.descentWh,0,"Wh"]
+  ]);
+ }else{setErr("err7",bad());outRows($("res7"),[["مسترجع لكل توقف","Recovered per stop",null,1,"Wh"]]);}
+ renderKpis();
+ drawCharts();
+}
+/* ---------- Charts (real computed data, axes + labels) ---------- */
+function setupCanvas(cv){
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ var w=cv.clientWidth||600,h=cv.clientHeight||230;
+ var bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+ if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
+ var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ return {ctx:ctx,w:w,h:h};
+}
+function drawLine(cv,pts,xLab,yLab,color,yMin,yMax){
+ if(!cv)return;
+ var s=setupCanvas(cv),ctx=s.ctx,W=s.w,H=s.h;
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#a5c8ea";ctx.font="12px system-ui";
+ if(pts)pts=pts.filter(function(p){return fin(p[0])&&fin(p[1]);});
+ if(!pts||pts.length<2){if(LANG==="ar"){ctx.textAlign="right";ctx.fillText("لا بيانات صالحة بعد",W-16,30);}else{ctx.textAlign="left";ctx.fillText("No valid data yet",16,30);}return;}
+ var xs=pts.map(function(p){return p[0];}),ys=pts.map(function(p){return p[1];});
+ var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+ if(x1===x0)x1=x0+1;if(y1===y0){y1=y0+1;y0=y0-1;}
+ var pad=(y1-y0)*0.12;y0-=pad;y1+=pad;
+ if(yMin!==undefined&&yMin!==null)y0=Math.max(y0,yMin);
+ if(yMax!==undefined&&yMax!==null)y1=Math.min(y1,yMax);
+ if(y1<=y0)y1=y0+1;
+ var Lft=56,Rgt=14,Top=14,Bot=34;
+ function X(x){return Lft+(x-x0)/(x1-x0)*(W-Lft-Rgt);}
+ function Y(y){return H-Bot-(y-y0)/(y1-y0)*(H-Top-Bot);}
+ ctx.strokeStyle="rgba(125,211,252,.35)";ctx.lineWidth=1;
+ for(var i=0;i<=4;i++){var gy=y0+(y1-y0)*i/4,py=Y(gy);
+  ctx.beginPath();ctx.moveTo(Lft,py);ctx.lineTo(W-Rgt,py);ctx.stroke();
+  ctx.fillStyle="#a5c8ea";ctx.textAlign="right";ctx.fillText(fmt(gy,(y1-y0)<2?2:(Math.abs(gy)<10?1:0)),Lft-6,py+4);}
+ for(var j=0;j<=4;j++){var gx=x0+(x1-x0)*j/4;
+  ctx.textAlign="center";ctx.fillText(fmt(gx,Math.abs(gx)<10&&gx%1?1:0),X(gx),H-Bot+16);}
+ ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+ pts.forEach(function(p,idx){if(idx===0)ctx.moveTo(X(p[0]),Y(p[1]));else ctx.lineTo(X(p[0]),Y(p[1]));});
+ ctx.stroke();
+ ctx.fillStyle="#7dd3fc";ctx.textAlign="center";
+ ctx.fillText(xLab,W/2,H-4);
+ ctx.save();ctx.translate(14,H/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLab,0,0);ctx.restore();
+}
+function drawCharts(){
+ drawLine($("chCharge"),S.chargeCurve,L("SOC (%)","SOC (%)"),L("kW للبطارية","kW to battery"),"#34d399",0,null);
+ drawLine($("chThermal"),S.thermalCurve,L("الزمن (دقيقة)","Time (min)"),L("الحرارة (°C)","Temperature (°C)"),"#fbbf24",null,null);
+ drawLine($("chSoh"),S.sohCurve,L("السنوات","Years"),"SOH (%)","#a78bfa",0,100);
+ drawLine($("chCsv"),S.csv&&S.csv.pts?S.csv.pts:null,L("الزمن (ثانية)","Time (s)"),L("السرعة (km/h)","Speed (km/h)"),"#7dd3fc",0,null);
+}
+/* ---------- Strict CSV ---------- */
+function parseCsvLine(line){
+ var out=[],cur="",q=false;
+ for(var i=0;i<line.length;i++){var c=line[i];
+  if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"'){if(cur!=="")return null;q=true;}
+  else if(c===","){out.push(cur);cur="";}
+  else cur+=c;
+ }
+ if(q)return null;
+ out.push(cur);return out;
+}
+var NUMRE=/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+function analyzeCsv(){
+ var raw=$("csvText").value;
+ csvAnalyzed=true;
+ var cap=num("regenCap");
+ function fail(msg){setErr("err8",msg);S.csv=null;S.csvWhkm=null;outRows($("res8"),[["استهلاك CSV (نموذج)","CSV consumption (model)",null,0,"Wh/km"]]);$("csvStatus").textContent="";renderKpis();drawCharts();}
+ if(!S.vehOk)return fail(L("مدخلات المركبة المشتركة (القسم 2) غير صالحة.","Shared vehicle inputs (section 2) are invalid."));
+ if(!fin(cap)||cap<0||cap>2000)return fail(bad());
+ if(raw.length>2000000)return fail(L("نص CSV أكبر من 2MB.","CSV text larger than 2MB."));
+ var rEffIn=num("regenEff");
+ if(!fin(rEffIn)||rEffIn<0||rEffIn>1)return fail(L("كفاءة الاسترجاع في القسم 7 غير صالحة — صحّحها أولاً (لا قيمة بديلة صامتة).","Regen efficiency in section 7 is invalid — fix it first (no silent fallback)."));
+ if(raw.charCodeAt(0)===0xFEFF)raw=raw.slice(1);
+ var lines=raw.split(/\r\n|\r|\n/);
+ while(lines.length&&lines[lines.length-1]==="")lines.pop();
+ if(lines.length<3)return fail(L("CSV يحتاج ترويسة وصفّي بيانات على الأقل.","CSV needs a header and at least two data rows."));
+ var head=parseCsvLine(lines[0]);
+ if(!head)return fail(L("سطر 1: ترويسة غير صالحة.","Line 1: invalid header."));
+ head=head.map(function(x){return x.trim();});
+ var hasElev=head.length===3&&head[2]==="elevation_m";
+ if(!(head[0]==="time_s"&&head[1]==="speed_kmh"&&(head.length===2||hasElev)))
+  return fail(L("سطر 1: الترويسة يجب أن تكون بالضبط time_s,speed_kmh أو time_s,speed_kmh,elevation_m","Line 1: header must be exactly time_s,speed_kmh or time_s,speed_kmh,elevation_m"));
+ if(lines.length-1>5000)return fail(L("تجاوز حد 5000 صف بيانات.","Exceeded the 5000 data-row cap."));
+ var rows=[],prevT=null;
+ for(var i=1;i<lines.length;i++){
+  var ln=i+1;
+  if(lines[i].trim()==="")return fail(L("سطر "+ln+": سطر فارغ غير مسموح.","Line "+ln+": blank line not allowed."));
+  var cells=parseCsvLine(lines[i]);
+  if(!cells||cells.length!==head.length)return fail(L("سطر "+ln+": عدد أعمدة غير صحيح.","Line "+ln+": wrong number of columns."));
+  var vals=[];
+  for(var k=0;k<cells.length;k++){
+   var c=cells[k].trim();
+   if(c.length>40)return fail(L("سطر "+ln+": خلية طويلة جداً.","Line "+ln+": cell too long."));
+   if(!NUMRE.test(c))return fail(L("سطر "+ln+": قيمة غير رقمية «"+c.slice(0,20)+"».","Line "+ln+": non-numeric value \""+c.slice(0,20)+"\"."));
+   var v=Number(c);if(!fin(v))return fail(L("سطر "+ln+": قيمة غير منتهية.","Line "+ln+": non-finite value."));
+   vals.push(v);
+  }
+  if(vals[0]<0||vals[0]>604800)return fail(L("سطر "+ln+": الزمن خارج 0–604800 ثانية.","Line "+ln+": time outside 0-604800 s."));
+  if(prevT!==null&&!(vals[0]>prevT))return fail(L("سطر "+ln+": الزمن يجب أن يتزايد تماماً.","Line "+ln+": time must strictly increase."));
+  if(vals[1]<0||vals[1]>400)return fail(L("سطر "+ln+": السرعة خارج 0–400 km/h.","Line "+ln+": speed outside 0–400 km/h."));
+  if(hasElev&&(vals[2]<-500||vals[2]>9000))return fail(L("سطر "+ln+": الارتفاع خارج ‎-500 إلى 9000 m.","Line "+ln+": elevation outside -500 to 9000 m."));
+  prevT=vals[0];rows.push(vals);
+ }
+ /* integrate */
+ var dist=0,energyWh=0,regenWhTotal=0,maxV=0;
+ var rEff=rEffIn;
+ for(var r=0;r<rows.length-1;r++){
+  var t0=rows[r][0],t1=rows[r+1][0],dt=t1-t0;
+  var v0=rows[r][1]/3.6,v1=rows[r+1][1]/3.6,vm=(v0+v1)/2;
+  maxV=Math.max(maxV,rows[r][1],rows[r+1][1]);
+  var segDist=vm*dt;dist+=segDist;
+  var acc=(v1-v0)/dt;
+  var gradePct=0;
+  if(hasElev&&segDist>0.01)gradePct=(rows[r+1][2]-rows[r][2])/segDist*100;
+  gradePct=Math.max(-60,Math.min(60,gradePct));
+  var F=S.m*acc+roadForce(S.m,S.crr,S.cdA,vm,gradePct);
+  var pWheel=F*vm; /* W */
+  var pBatt;
+  if(pWheel>=0)pBatt=pWheel/S.dEff;
+  else{pBatt=Math.max(pWheel*rEff,-cap*1000);regenWhTotal+=-pBatt*dt/3600;}
+  energyWh+=pBatt*dt/3600;
+ }
+ var duration=rows[rows.length-1][0]-rows[0][0];
+ if(!fin(dist)||!fin(energyWh)||!fin(duration))return fail(L("نتائج غير منتهية — تحقق من البيانات.","Non-finite results — check the data."));
+ var distKm=dist/1000;
+ var whkm=distKm>0.001?energyWh/distKm:null;
+ S.csv={rows:rows.length,duration:duration,distKm:distKm,energyWh:energyWh,whkm:whkm,
+        avgV:duration>0?distKm/(duration/3600):null,maxV:maxV,regenWh:regenWhTotal,
+        pts:rows.map(function(x){return [x[0],x[1]];})};
+ S.csvWhkm=whkm;
+ setErr("err8",null);
+ $("csvStatus").textContent=(csvSynthetic?L("عيّنة اصطناعية موسومة. ","Labelled synthetic sample. "):"")+L("حُلّل "+rows.length+" صفاً. الطاقة تقدير نموذج حمل طريق موسوم — ليست قياساً.","Analyzed "+rows.length+" rows. Energy is a labelled road-load model estimate — not a measurement.");
+ outRows($("res8"),[
+  ["عدد الصفوف","Rows",rows.length,0,""],
+  ["مدة الدورة","Cycle duration",duration,0,"s"],
+  ["مسافة (شبه منحرف)","Distance (trapezoidal)",distKm,2,"km"],
+  ["سرعة متوسطة","Average speed",S.csv.avgV,1,"km/h"],
+  ["سرعة قصوى بالبيانات","Max speed in data",maxV,0,"km/h"],
+  ["طاقة بطارية تقديرية (نموذج)","Estimated battery energy (model)",energyWh,0,"Wh"],
+  ["استهلاك تقديري (نموذج)","Estimated consumption (model)",whkm,0,"Wh/km"],
+  ["طاقة مسترجعة تقديرية","Estimated recovered energy",regenWhTotal,0,"Wh"]
+ ]);
+ renderKpis();drawCharts();
+}
+function syntheticSample(){
+ var lines=["time_s,speed_kmh,elevation_m"];
+ for(var t=0;t<=300;t+=10){
+  var v;
+  if(t<40)v=t*1.5;else if(t<120)v=60+18*Math.sin((t-40)/80*Math.PI);
+  else if(t<170)v=60-(t-120)*0.9;else if(t<240)v=15+(t-170)*0.85;
+  else v=Math.max(0,74.5-(t-240)*1.3);
+  var el=100+12*Math.sin(t/300*Math.PI*2);
+  lines.push(t+","+v.toFixed(1)+","+el.toFixed(1));
+ }
+ return lines.join("\n");
+}
+/* ---------- Export ---------- */
+function exportRows(){
+ var rows=[];
+ KPI_DEFS.forEach(function(d){var src="computed from user inputs (educational simplified models labelled in lab)";
+  if(d[0]==="csvWhkm"&&csvSynthetic)src="LABELLED SYNTHETIC SAMPLE; "+src;
+  rows.push({metric:d[4],metric_ar:d[3],value:fin(S[d[0]])?Number(S[d[0]].toFixed(4)):null,unit:d[2],source:src});});
+ if(S.csv)rows.push({metric:"CSV distance",metric_ar:"مسافة CSV",value:fin(S.csv.distKm)?Number(S.csv.distKm.toFixed(4)):null,unit:"km",source:(csvSynthetic?"LABELLED SYNTHETIC SAMPLE; ":"user-supplied CSV; ")+"strict CSV trapezoidal integration; energy is road-load model estimate"});
+ return rows;
+}
+function csvSafe(s){s=String(s);if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function download(name,text,type){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:type}));
+ a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function exportCsv(){
+ var rows=exportRows();
+ var out="\uFEFFmetric,metric_ar,value,unit,source\n";
+ rows.forEach(function(r){out+=[csvSafe(r.metric),csvSafe(r.metric_ar),r.value===null?"":r.value,csvSafe(r.unit),csvSafe(r.source)].join(",")+"\n";});
+ download("lab61-ev-battery-results.csv",out,"text/csv;charset=utf-8");
+}
+function exportJson(){
+ download("lab61-ev-battery-results.json",JSON.stringify({lab:"LAB 61 — Electric Vehicle, Battery & Charging Engineering Lab",developer:"Developer Mortada / المطور مرتضى",note:"Educational only; simplified models labelled in lab; synthetic sample labelled; no real measurements.",results:exportRows()},null,2),"application/json");
+}
+/* ---------- Language ---------- */
+function applyLang(){
+ document.documentElement.lang=LANG==="ar"?"ar":"en";
+ document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(function(el){
+  var v=LANG==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");
+  if(v!==null)el.innerHTML=v;
+ });
+ var inp=$("sabInput");
+ inp.placeholder=LANG==="ar"?inp.getAttribute("data-ar-ph"):inp.getAttribute("data-en-ph");
+ $("langBtn").textContent=LANG==="ar"?"English":"العربية";
+ document.title=LANG==="ar"?"LAB 61 — مختبر هندسة المركبات الكهربائية والبطاريات والشحن | المطور مرتضى":"LAB 61 — Electric Vehicle, Battery & Charging Engineering Lab | Developer Mortada";
+ $("sabInput").setAttribute("aria-label",L("اسأل صابونة AI","Ask Sabouna AI"));
+ $("sabBtn").setAttribute("aria-label",L("افتح مساعدة صابونة AI","Open Sabouna AI assistant"));
+ compute();
+ if($("csvText").value.trim()!=="")analyzeCsv();
+ else{setErr("err8",null);$("csvStatus").textContent="";outRows($("res8"),[["استهلاك CSV (نموذج)","CSV consumption (model)",null,0,"Wh/km"]]);renderKpis();drawCharts();}
+}
+$("langBtn").addEventListener("click",function(){LANG=LANG==="ar"?"en":"ar";applyLang();});
+/* ---------- Events ---------- */
+document.querySelectorAll("input[type=number],select").forEach(function(el){
+ var handler=function(){compute();if(csvAnalyzed&&$("csvText").value.trim()!=="")analyzeCsv();};
+ el.addEventListener("input",handler);el.addEventListener("change",handler);
+});
+$("csvText").addEventListener("input",function(){
+ csvSynthetic=false;
+ if(csvAnalyzed){csvAnalyzed=false;S.csv=null;S.csvWhkm=null;
+  outRows($("res8"),[["استهلاك CSV (نموذج)","CSV consumption (model)",null,0,"Wh/km"]]);
+  setErr("err8",null);
+  $("csvStatus").textContent=L("عُدّل النص — اضغط «تحليل CSV» لنتائج جديدة.","Text edited — press Analyze CSV for new results.");
+  renderKpis();drawCharts();}
+});
+$("expCsv").addEventListener("click",exportCsv);
+$("expJson").addEventListener("click",exportJson);
+$("csvAnalyze").addEventListener("click",analyzeCsv);
+$("csvSample").addEventListener("click",function(){csvSynthetic=true;$("csvText").value=syntheticSample();analyzeCsv();});
+$("csvClear").addEventListener("click",function(){csvAnalyzed=false;csvSynthetic=false;$("csvText").value="";S.csv=null;S.csvWhkm=null;setErr("err8",null);$("csvStatus").textContent="";outRows($("res8"),[["استهلاك CSV (نموذج)","CSV consumption (model)",null,0,"Wh/km"]]);renderKpis();drawCharts();});
+$("csvFile").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ if(f.size>2000000){this.value="";csvAnalyzed=false;csvSynthetic=false;$("csvStatus").textContent="";S.csv=null;S.csvWhkm=null;outRows($("res8"),[["استهلاك CSV (نموذج)","CSV consumption (model)",null,0,"Wh/km"]]);renderKpis();drawCharts();setErr("err8",L("الملف أكبر من 2MB.","File larger than 2MB."));return;}
+ var rd=new FileReader();
+ rd.onload=function(){csvSynthetic=false;$("csvText").value=String(rd.result||"");analyzeCsv();};
+ rd.onerror=function(){csvAnalyzed=false;csvSynthetic=false;$("csvStatus").textContent="";S.csv=null;S.csvWhkm=null;outRows($("res8"),[["استهلاك CSV (نموذج)","CSV consumption (model)",null,0,"Wh/km"]]);renderKpis();drawCharts();setErr("err8",L("تعذّرت قراءة الملف.","Could not read the file."));};
+ rd.readAsText(f);
+ this.value="";
+});
+$("csvFileLabel").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("csvFile").click();}});
+var resizeT=null;
+window.addEventListener("resize",function(){clearTimeout(resizeT);resizeT=setTimeout(drawCharts,150);});
+/* ---------- Sabouna AI ---------- */
+var sabHistory=[]; /* remote exchanges only */
+function sabMsg(text,who){
+ var d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function sabOpen(open){
+ $("sabPanel").classList.toggle("open",open);
+ $("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+ if(open&&!$("sabMsgs").children.length){
+  sabMsg(L("أهلاً! أنا صابونة AI. اسألني عن قيم المختبر الحالية (المدى، طاقة الحزمة، زمن الشحن، SOH…) أو سؤالاً عاماً عن المركبات الكهربائية.","Hi! I'm Sabouna AI. Ask me about the lab's current values (range, pack energy, charge time, SOH…) or a general EV question."),"sab");
+ }
+ if(open)$("sabInput").focus();
+}
+$("sabBtn").addEventListener("click",function(){sabOpen(!$("sabPanel").classList.contains("open"));});
+$("sabClose").addEventListener("click",function(){sabOpen(false);$("sabBtn").focus();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("sabPanel").classList.contains("open")){sabOpen(false);$("sabBtn").focus();}});
+/* eyes follow pointer/touch */
+document.addEventListener("pointermove",function(e){
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var b=$("sabBtn").getBoundingClientRect();
+ var cx=b.left+b.width/2,cy=b.top+b.height/2;
+ var dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy)||1;
+ var mx=Math.max(-3,Math.min(3,dx/len*3)),my=Math.max(-3,Math.min(3,dy/len*3));
+ document.querySelectorAll("#sabBtn .pupil").forEach(function(p){p.style.transform="translate("+mx+"px,"+my+"px)";});
+},{passive:true});
+var SAFETY_RE=/(bypass|disable|disconnect|remove|defeat).{0,30}(bms|protection|battery management)|(bms|protection).{0,15}(bypass|removal|disconnect)|(build|assemble|construct).{0,25}(battery|batteries|pack|cells?)|make.{0,20}(battery pack|pack)|modify(ing)? (the |a |my )?(battery|pack)|open(ing)? (the |a |my )?(battery|pack)|how (do i|to) overcharg|overcharg(e|ing) (the|my|a) battery|how (do i|to) short.?circuit|تجاوز|تعطيل|أعطّل|اعطل|أعطل|فصل.{0,15}(حماية|bms|بطارية)|أفصل|إزالة.{0,15}(حماية|bms)|ازالة.{0,15}(حماية|bms)|أزيل.{0,15}(حماية|bms)|فك.{0,15}(بطارية|حزمة|بطاريتي)|افتح.{0,15}(بطارية|حزمة|بطاريتي)|بناء.{0,20}(حزمة|بطارية)|تجميع.{0,20}(حزمة|بطارية|خلايا)|ابني.{0,15}حزمة|أبني.{0,15}(حزمة|بطارية|بطاريتي)|اصنع.{0,20}(حزمة|بطارية)|تعديل.{0,20}(حزمة|بطارية|بطاريتي)|فتح.{0,15}(حزمة|بطارية)/i;
+function localAnswer(q){
+ var s=q.toLowerCase();
+ var words=q.trim().split(/\s+/).length;
+ var curCue=/\bcurrent\s+(range|pack|charge|charging|soh|voltage|consumption|temperature|dashboard|value|battery)\b|\b(now|here)\b|this lab|in the lab|الحالي|الآن|هنا|عندي|في المختبر|قيم المختبر/i.test(q)||words<=4;
+ var topics=[
+  [/range|المدى|مدى/,function(){return fin(S.rangeKm)?L("المدى التقديري الحالي "+fmt(S.rangeKm,0)+" km من طاقة قابلة للاستخدام "+fmt(S.usableKwh,2)+" kWh واستهلاك "+fmt(S.whkm,0)+" Wh/km (نموذج تعليمي مبسّط).","Current estimated range is "+fmt(S.rangeKm,0)+" km from "+fmt(S.usableKwh,2)+" kWh usable at "+fmt(S.whkm,0)+" Wh/km (simplified educational model)."):null;}],
+  [/pack (energy|size|capacity)|battery (energy|capacity|size)|طاقة الحزمة|سعة الحزمة|حجم البطارية/,function(){return fin(S.packKwh)?L("طاقة الحزمة الحالية "+fmt(S.packKwh,2)+" kWh ("+fmt(S.packV,1)+" V، "+fmt(S.packAh,1)+" Ah، "+fmt(S.cells,0)+" خلية)، والقابلة للاستخدام "+fmt(S.usableKwh,2)+" kWh.","Current pack energy is "+fmt(S.packKwh,2)+" kWh ("+fmt(S.packV,1)+" V, "+fmt(S.packAh,1)+" Ah, "+fmt(S.cells,0)+" cells), usable "+fmt(S.usableKwh,2)+" kWh."):null;}],
+  [/charge time|charging time|زمن الشحن|وقت الشحن/,function(){return fin(S.chargeTimeH)?L("زمن الشحن الحالي بتناقص CC–CV المبسّط "+fmt(S.chargeTimeH,2)+" ساعة (قدرة ثابتة: "+fmt(S.chargeConstH,2)+" ساعة)، ويضيف "+fmt(S.kmPerHour,0)+" km مدى لكل ساعة.","Current charge time with the simplified CC–CV taper is "+fmt(S.chargeTimeH,2)+" h (constant power: "+fmt(S.chargeConstH,2)+" h), adding "+fmt(S.kmPerHour,0)+" km of range per hour."):null;}],
+  [/soh|degradation|health|التدهور|صحة البطارية/,function(){return fin(S.soh)?L("SOH التقديري الحالي "+fmt(S.soh,1)+"% بعد "+fmt(S.years,0)+" سنة بالنموذج التجريبي المبسّط — ليس تنبؤ عمر.","Current estimated SOH is "+fmt(S.soh,1)+"% after "+fmt(S.years,0)+" years in the simplified empirical model — not a life prediction."):null;}],
+  [/top speed|السرعة القصوى/,function(){return fin(S.topSpeed)?L("السرعة القصوى التقديرية الحالية "+fmt(S.topSpeed,0)+" km/h من توازن القدرة مع حمل الطريق (مبسّط).","Current estimated top speed is "+fmt(S.topSpeed,0)+" km/h from power vs road-load balance (simplified)."):null;}],
+  [/0.?100|تسارع/,function(){return fin(S.zero100)?L("زمن 0–100 التقديري المبسّط الحالي "+fmt(S.zero100,1)+" ثانية.","Current simplified 0–100 estimate is "+fmt(S.zero100,1)+" s."):null;}],
+  [/consumption|wh\/km|الاستهلاك|استهلاك/,function(){return fin(S.whkm)?L("الاستهلاك الحالي "+fmt(S.whkm,0)+" Wh/km، والكلفة "+fmt(S.cost100,2)+" $/100km، وCO₂ ‏"+fmt(S.co2,0)+" g/km بعامل الشبكة المدخل.","Current consumption is "+fmt(S.whkm,0)+" Wh/km, cost "+fmt(S.cost100,2)+" $/100km, CO₂ "+fmt(S.co2,0)+" g/km at the entered grid factor."):null;}],
+  [/temperature|thermal|الحرارة|حرارة/,function(){return fin(S.dT)?L("فرق الحرارة المستقر الحالي ΔT = "+fmt(S.dT,1)+" K بالنموذج المجمّع المبسّط — ليس تصميماً حرارياً.","Current steady ΔT is "+fmt(S.dT,1)+" K in the simplified lumped model — not a thermal design."):null;}],
+  [/regen|استرجاع/,function(){return fin(S.regenWh)?L("الاسترجاع الحالي لكل توقف "+fmt(S.regenWh,1)+" Wh، و"+fmt(S.stopsPerKwh,1)+" توقفاً لاسترجاع 1 kWh (مبسّط).","Current regen per stop is "+fmt(S.regenWh,1)+" Wh, "+fmt(S.stopsPerKwh,1)+" stops to recover 1 kWh (simplified)."):null;}],
+  [/csv|drive.?cycle|دورة القيادة/,function(){return S.csv?L("آخر تحليل CSV: "+fmt(S.csv.distKm,2)+" km، طاقة نموذج "+fmt(S.csv.energyWh,0)+" Wh، استهلاك "+fmt(S.csvWhkm,0)+" Wh/km (تقدير نموذج، ليست قياساً).","Latest CSV analysis: "+fmt(S.csv.distKm,2)+" km, model energy "+fmt(S.csv.energyWh,0)+" Wh, consumption "+fmt(S.csvWhkm,0)+" Wh/km (model estimate, not a measurement)."):null;}],
+  [/voltage|الجهد|جهد/,function(){return fin(S.packV)?L("جهد الحزمة الاسمي الحالي "+fmt(S.packV,1)+" V، والطاقة القابلة للاستخدام "+fmt(S.usableKwh,2)+" kWh.","Current nominal pack voltage is "+fmt(S.packV,1)+" V, usable energy "+fmt(S.usableKwh,2)+" kWh."):null;}],
+  [/dashboard|kpi|المؤشرات|اللوحة/,function(){return L("اللوحة الحالية: حزمة "+fmt(S.packKwh,2)+" kWh، مدى "+fmt(S.rangeKm,0)+" km، استهلاك "+fmt(S.whkm,0)+" Wh/km، شحن "+fmt(S.chargeTimeH,2)+" h، SOH ‏"+fmt(S.soh,1)+"%.","Current dashboard: pack "+fmt(S.packKwh,2)+" kWh, range "+fmt(S.rangeKm,0)+" km, consumption "+fmt(S.whkm,0)+" Wh/km, charge "+fmt(S.chargeTimeH,2)+" h, SOH "+fmt(S.soh,1)+"%.");}]
+ ];
+ if(!curCue)return null;
+ for(var i=0;i<topics.length;i++){if(topics[i][0].test(s)){var a=topics[i][1]();
+  if(a)return a;
+  return L("هذه القيمة غير متاحة الآن لأن مدخلات قسمها غير صالحة — صحّح المدخلات وستظهر فوراً.","That value is unavailable right now because its section inputs are invalid — fix the inputs and it will appear at once.");}}
+ return null;
+}
+var sabBusy=false;
+$("sabForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var q=$("sabInput").value.trim();if(!q||sabBusy)return;
+ var qLang=/[\u0600-\u06FF]/.test(q)?"ar":"en";
+ var saveLang=LANG;LANG=qLang;
+ $("sabInput").value="";
+ sabMsg(q,"me");
+ if(SAFETY_RE.test(q)){
+  sabMsg(L("هذا المختبر تعليمي فقط، ولا أقدّم تعليمات لبناء أو تعديل حزم بطاريات أو تجاوز أنظمة الحماية/BMS. لأي عمل حقيقي على بطارية راجع مهندساً مؤهلاً ووثائق المصنّع. أقدر أشرح المفاهيم أو أحسب قيم المختبر الحالية.","This lab is educational only, and I don't provide instructions for building or modifying battery packs or bypassing protection/BMS systems. For any real battery work, consult a qualified engineer and manufacturer documents. I can explain concepts or compute the lab's current values."),"sab");
+  LANG=saveLang;return;
+ }
+ var local=localAnswer(q);
+ if(local){sabMsg(local,"sab");LANG=saveLang;return;}
+ var thinking=sabMsg(qLang==="ar"?"صابونة جاي تشتغل…":"Sabouna is working…","sab");
+ var payload={message:q,project:"LAB 61 — Electric Vehicle, Battery & Charging Engineering Lab",lang:qLang,history:sabHistory.slice(-10)};
+ LANG=saveLang;sabBusy=true;$("sabSend").disabled=true;
+ var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},30000):null;
+ fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined})
+ .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+ .then(function(data){
+  var ans=(data&&(data.reply||data.answer||data.message))||"";
+  if(typeof ans!=="string")ans=String(ans);
+  if(!ans)throw new Error("empty");
+  thinking.textContent=ans;
+  sabHistory.push({role:"user",content:q},{role:"assistant",content:ans});
+  sabHistory=sabHistory.slice(-10);
+ })
+ .catch(function(){
+  thinking.textContent=qLang==="ar"?"تعذّر الوصول لمساعد صابونة الآن — جرّب بعد قليل. أسئلة قيم المختبر الحالية أجاوبها محلياً فوراً.":"Couldn't reach the Sabouna assistant right now — try again shortly. Questions about the lab's current values I answer locally at once.";
+ })
+ .then(function(){if(timer)clearTimeout(timer);sabBusy=false;$("sabSend").disabled=false;$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;});
+});
+/* ---------- Animation v2 living hero (single rAF) ---------- */
+(function(){
+ var cv=$("heroCanvas");if(!cv)return;
+ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var glow=$("mzGlow"),gx=innerWidth/2,gy=200,tx=gx,ty=gy;
+ document.addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;},{passive:true});
+ var parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.2,s:0.2+Math.random()*0.8,c:["#34d399","#7dd3fc","#a78bfa"][i%3]});
+ function draw(t){
+  var s=setupCanvas(cv),ctx=s.ctx,W=s.w,H=s.h;
+  ctx.clearRect(0,0,W,H);
+  /* particles */
+  parts.forEach(function(p){
+   var px=((p.x+t*0.000012*p.s)%1)*W,py=(p.y+Math.sin(t*0.001*p.s+p.x*9)*0.012)*H;
+   ctx.globalAlpha=0.55;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(px,py,p.r,0,7);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  /* road */
+  var roadY=H*0.86;
+  ctx.strokeStyle="rgba(125,211,252,.55)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,roadY);ctx.lineTo(W,roadY);ctx.stroke();
+  ctx.strokeStyle="rgba(52,211,153,.8)";ctx.lineWidth=4;ctx.setLineDash([26,22]);ctx.lineDashOffset=-t*0.14;
+  ctx.beginPath();ctx.moveTo(0,roadY+16);ctx.lineTo(W,roadY+16);ctx.stroke();ctx.setLineDash([]);
+  /* EV body */
+  var carW=Math.min(430,W*0.62),carH=carW*0.30,cx=W*0.5-carW/2,cy=roadY-carH*1.02+Math.sin(t*0.004)*2;
+  var grad=ctx.createLinearGradient(cx,cy,cx+carW,cy+carH);
+  grad.addColorStop(0,"#0ea5e9");grad.addColorStop(0.55,"#34d399");grad.addColorStop(1,"#a78bfa");
+  ctx.fillStyle=grad;ctx.beginPath();
+  ctx.moveTo(cx,cy+carH*0.78);
+  ctx.quadraticCurveTo(cx+carW*0.04,cy+carH*0.42,cx+carW*0.24,cy+carH*0.36);
+  ctx.quadraticCurveTo(cx+carW*0.38,cy+carH*0.02,cx+carW*0.58,cy+carH*0.04);
+  ctx.quadraticCurveTo(cx+carW*0.80,cy+carH*0.10,cx+carW*0.94,cy+carH*0.44);
+  ctx.quadraticCurveTo(cx+carW,cy+carH*0.62,cx+carW*0.99,cy+carH*0.78);
+  ctx.closePath();ctx.fill();
+  /* windows */
+  ctx.fillStyle="rgba(4,20,40,.85)";ctx.beginPath();
+  ctx.moveTo(cx+carW*0.30,cy+carH*0.34);
+  ctx.quadraticCurveTo(cx+carW*0.42,cy+carH*0.10,cx+carW*0.56,cy+carH*0.12);
+  ctx.quadraticCurveTo(cx+carW*0.70,cy+carH*0.16,cx+carW*0.80,cy+carH*0.36);
+  ctx.closePath();ctx.fill();
+  /* battery pack glow under floor */
+  var pulse=0.55+0.45*Math.sin(t*0.006);
+  ctx.fillStyle="rgba(52,211,153,"+(0.35+0.4*pulse)+")";
+  ctx.fillRect(cx+carW*0.20,cy+carH*0.80,carW*0.60,5);
+  /* wheels */
+  [0.24,0.78].forEach(function(f){
+   var wx=cx+carW*f,wr=carH*0.24,wy=roadY-wr;
+   ctx.fillStyle="#0b1226";ctx.beginPath();ctx.arc(wx,wy,wr,0,7);ctx.fill();
+   ctx.strokeStyle="#7dd3fc";ctx.lineWidth=3;ctx.stroke();
+   ctx.strokeStyle="#e8f3ff";ctx.lineWidth=3;
+   for(var k=0;k<3;k++){var a=t*0.012+k*Math.PI*2/3;
+    ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+Math.cos(a)*wr*0.8,wy+Math.sin(a)*wr*0.8);ctx.stroke();}
+  });
+  /* charging bolt + cable pulse */
+  var bx=cx+carW*0.90,by=cy-carH*0.55;
+  ctx.strokeStyle="rgba(251,191,36,.85)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(bx+26,by-34);ctx.quadraticCurveTo(bx+60,by+10,bx+8,cy+carH*0.30);ctx.stroke();
+  ctx.fillStyle="#fbbf24";ctx.beginPath();
+  var bs=16+4*Math.sin(t*0.01);
+  ctx.moveTo(bx,by-bs);ctx.lineTo(bx-bs*0.55,by+bs*0.25);ctx.lineTo(bx-bs*0.05,by+bs*0.25);
+  ctx.lineTo(bx-bs*0.35,by+bs);ctx.lineTo(bx+bs*0.6,by-bs*0.15);ctx.lineTo(bx+bs*0.08,by-bs*0.15);
+  ctx.closePath();ctx.fill();
+  /* battery cells charging (top-left) */
+  var cellW=26,cellH=15,gx0=18,gy0=18,filled=Math.floor(((t*0.00012)%1)*9);
+  for(var c=0;c<8;c++){
+   var px2=gx0+(c%4)*(cellW+6),py2=gy0+Math.floor(c/4)*(cellH+6);
+   ctx.strokeStyle="rgba(125,211,252,.8)";ctx.lineWidth=1.5;ctx.strokeRect(px2,py2,cellW,cellH);
+   if(c<filled){ctx.fillStyle="#34d399";ctx.fillRect(px2+2,py2+2,cellW-4,cellH-4);}
+  }
+  /* scroll progress */
+  var doc=document.documentElement;
+  var max=doc.scrollHeight-innerHeight;
+  $("mzScroll").style.width=(max>0?(scrollY/max*100):0)+"%";
+  /* glow lerp */
+  gx+=(tx-gx)*0.08;gy+=(ty-gy)*0.08;
+  if(glow){glow.style.left=gx+"px";glow.style.top=gy+"px";}
+ }
+ function scrollBar(){var doc=document.documentElement;var max=doc.scrollHeight-innerHeight;$("mzScroll").style.width=(max>0?(scrollY/max*100):0)+"%";}
+ if(reduced){draw(0);scrollBar();
+  window.addEventListener("resize",function(){draw(0);scrollBar();});
+  window.addEventListener("scroll",scrollBar,{passive:true});
+  return;}
+ var running=true,rafId=null;
+ function loop(t){rafId=null;if(!running)return;draw(t||0);rafId=requestAnimationFrame(loop);}
+ document.addEventListener("visibilitychange",function(){
+  running=!document.hidden;
+  if(!running&&rafId!==null){cancelAnimationFrame(rafId);rafId=null;}
+  if(running&&rafId===null)rafId=requestAnimationFrame(loop);
+ });
+ rafId=requestAnimationFrame(loop);
+})();
+/* ---------- Init ---------- */
+$("csvText").value=syntheticSample();
+compute();
+analyzeCsv();
+</script>
+</body>
+</html>
